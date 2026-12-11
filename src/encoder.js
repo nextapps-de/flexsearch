@@ -52,7 +52,8 @@ Pipeline:
    13. apply this.finalize (custom function, array in - array out)
 */
 
-const whitespace = /[^\p{L}\p{N}]+/u; // /[\p{Z}\p{S}\p{P}\p{C}]+/u;
+// Keep marks attached to a word, but discard marks after separators or at the start.
+const whitespace = /[^\p{L}\p{M}\p{N}]+\p{M}*|^\p{M}+/u;
 //const numeric_split = /(\d{3})/g;
 const numeric_split_length = /(\d{3})/g;
 const numeric_split_prev_char = /(\D)(\d{3})/g;
