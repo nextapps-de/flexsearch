@@ -1051,10 +1051,18 @@ export async function compress(data){
     const cs = new CompressionStream('gzip');
     const writer = cs.writable.getWriter();
     const encoder = new TextEncoder();
-    await writer.write(encoder.encode(data));
-    await writer.close();
-    const compressed = await new Response(cs.readable).arrayBuffer();
-    return new Uint8Array(compressed);
+    // Start draining before writing: awaiting writer.write() first deadlocks
+    // once the compressed output exceeds the readable queue, because the
+    // transform cannot finish the write until a reader consumes its output.
+    const reading = new Response(cs.readable).arrayBuffer();
+    try{
+        await writer.write(encoder.encode(data));
+        await writer.close();
+    }catch(error){
+        reading.catch(() => {});
+        throw error;
+    }
+    return new Uint8Array(await reading);
 }
 
 /**
@@ -1065,9 +1073,13 @@ export async function compress(data){
 export async function decompress(data){
     const ds = new DecompressionStream('gzip');
     const writer = ds.writable.getWriter();
-    await writer.write(data);
-    await writer.close();
-
-    const decompressed = await new Response(ds.readable).arrayBuffer();
-    return new TextDecoder().decode(decompressed);
+    const reading = new Response(ds.readable).arrayBuffer();
+    try{
+        await writer.write(data);
+        await writer.close();
+    }catch(error){
+        reading.catch(() => {});
+        throw error;
+    }
+    return new TextDecoder().decode(await reading);
 }

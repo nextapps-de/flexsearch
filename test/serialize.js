@@ -4,7 +4,7 @@ import { expect } from "chai";
 let FlexSearch = await import(env ? "../dist/" + env + ".js" : "../src/bundle.js");
 if(FlexSearch.default) FlexSearch = FlexSearch.default;
 if(FlexSearch.FlexSearch) FlexSearch = FlexSearch.FlexSearch;
-const { Index, Document, Worker, Charset: _Charset, Encoder, Resolver, decompress } = FlexSearch;
+const { Index, Document, Worker, Charset: _Charset, Encoder, Resolver, compress, decompress } = FlexSearch;
 const build_light = env && env.includes("light");
 const build_compact = env && env.includes("compact");
 const build_esm = !env || env.startsWith("module");
@@ -552,6 +552,50 @@ if(!build_light) describe("Export / Import", function(){
         const doc3 = new Document({});
         doc3.import(payload);
         expect(normalize_doc(doc3)).to.eql(normalize_doc(doc));
+    });
+
+    it("Should compress and decompress payloads larger than 64KB", async function(){
+
+        // Deterministic pseudo-random payload: large and poorly compressible,
+        // so both the compressed and decompressed sizes exceed a stream's
+        // readable queue. A writer awaited before any reader is attached
+        // deadlocks on such a payload (mocha timeout / suite hang).
+        const alphabet = "abcdefghijklmnopqrstuvwxyz0123456789";
+        let seed = 42;
+        let payload = "";
+        for(let i = 0; i < 96 * 1024; i++){
+            // xorshift32: high bits only, so the payload stays poorly compressible
+            seed ^= seed << 13;
+            seed ^= seed >>> 17;
+            seed ^= seed << 5;
+            payload += alphabet[(seed >>> 8) % alphabet.length];
+        }
+        expect(Buffer.byteLength(payload)).to.be.at.least(64 * 1024);
+
+        const compressed = await compress(payload);
+        expect(compressed).to.be.instanceOf(Uint8Array);
+        expect(compressed.length).to.be.at.least(64 * 1024 / 2);
+        expect(await decompress(compressed)).to.equal(payload);
+    });
+
+    it("Should export/importIndexBulk compressed payloads larger than 64KB", async function(){
+
+        const idx = new Index({ tokenize: "forward" });
+        for(let i = 0; i < 3000; i++){
+            idx.add(i, "document " + i + " unique token" + i + " commonword" + (i % 97) + " lorem ipsum dolor");
+        }
+
+        const json = await idx.exportIndexBulk(false);
+        expect(json.length).to.be.at.least(64 * 1024);
+
+        const compressed = await idx.exportIndexBulk(true);
+        expect(compressed).to.be.instanceOf(Uint8Array);
+
+        const idx2 = new Index({});
+        await idx2.importIndexBulk(compressed, true);
+
+        expect(normalize_index(idx2)).to.eql(normalize_index(idx));
+        expect(idx2.search("token42")).to.eql(idx.search("token42"));
     });
 
     it("Should handle special characters in IDs and indexed content (serialize)", function () {
