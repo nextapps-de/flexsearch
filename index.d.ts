@@ -1115,6 +1115,11 @@ declare module "flexsearch" {
 
 // -----------------------------------
 
+declare module "flexsearch/debug" {
+    export * from "flexsearch";
+    export { default } from "flexsearch";
+}
+
 declare module "flexsearch/db/*" {
     import { StorageInterface } from "flexsearch";
     export default StorageInterface;
