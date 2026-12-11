@@ -24,6 +24,18 @@ describe("Encoder", function(){
         expect(index.search("la boheme", { suggest: true })).to.eql([2, 1]);
     });
 
+    it("Should keep combining marks attached to words in the default encoder", function(){
+
+        const index = new Index();
+        expect(index.encoder.encode("कितने, தமிழ் বাংলা")).to.eql(["कितने", "தமிழ்", "বাংলা"]);
+        expect(index.encoder.encode("⚽️ a")).to.eql(["a"]);
+        expect(index.encoder.encode("\uFE0F")).to.eql([]);
+
+        index.add(0, "प्रभावशीलता बढ़ी");
+        index.add(1, "हमारा पालतू कुत्ता");
+        expect(index.search("पालतू")).to.eql([1]);
+    });
+
     it("Should have been properly added a custom encoder", function(){
 
         const encode = str => str.toLowerCase().split(/\s+/);
