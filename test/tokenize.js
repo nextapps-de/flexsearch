@@ -57,6 +57,18 @@ describe("Tokenizer", function(){
         expect(index.search("jörn lipp er")).to.include(0);
     });
 
+    it("Should index both directions when an earlier word shares a suffix", function(){
+
+        for(const tokenize of ["reverse", "bidirectional"]){
+            const index = new Index({ tokenize });
+            index.add(0, "rebar bar bar");
+            index.add(1, "bar rebar");
+
+            expect(index.search("ba")).to.have.members([0, 1]);
+            expect(index.search("bar")).to.have.members([0, 1]);
+        }
+    });
+
     it("Should have been added properly to the index: Full", function(){
 
         let index = new Index({ tokenize: "full" });

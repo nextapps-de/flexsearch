@@ -46,6 +46,8 @@ Index.prototype.add = function(id, content, _append, _skip_update){
 
             const dupes_ctx = create_object();
             const dupes = create_object();
+            const reverse = this.tokenize === "reverse" || this.tokenize === "bidirectional";
+            const seen_terms = reverse ? create_object() : dupes;
             const resolution = this.resolution;
 
             for(let i = 0; i < term_count; i++){
@@ -54,7 +56,11 @@ Index.prototype.add = function(id, content, _append, _skip_update){
                 let term_length = term.length;
 
                 // skip dupes will break the context chain
-                if(term_length && (depth || !dupes[term])){
+                if(term_length && (depth || !seen_terms[term])){
+
+                    if(reverse){
+                        seen_terms[term] = 1;
+                    }
 
                     let score = this.score
                         ? this.score(content, term, i, null, 0)
