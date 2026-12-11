@@ -45,6 +45,7 @@
       "require": "./dist/db/*/index.cjs"
     },
     "./debug": {
+      "types": "./index.d.ts",
       "import": "./dist/flexsearch.bundle.module.debug.mjs",
       "require": "./dist/flexsearch.bundle.debug.js"
     }
