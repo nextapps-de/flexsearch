@@ -1,5 +1,5 @@
 /**!
- * FlexSearch.js v0.8.214 (Bundle/Module/Debug)
+ * FlexSearch.js v0.8.215 (Bundle/Module/Debug)
  * Author and Copyright: Thomas Wilkerling
  * Licence: Apache-2.0
  * Hosted by Nextapps GmbH
@@ -65,7 +65,7 @@ function ca(a, c) {
   }
   return a;
 }
-;const da = /[^\p{L}\p{N}]+/u, fa = /(\d{3})/g, ha = /(\D)(\d{3})/g, ia = /(\d{3})(\D)/g, ja = /[\u0300-\u036f]/g;
+;const da = /[^\p{L}\p{N}]+/u, ea = /(\d{3})/g, fa = /(\D)(\d{3})/g, ha = /(\d{3})(\D)/g, ja = /[\u0300-\u036f]/g;
 function ka(a = {}) {
   if (!this || this.constructor !== ka) {
     return new ka(...arguments);
@@ -125,7 +125,7 @@ w.assign = function(a) {
   this.maxlength = H(a.maxlength, 1024, this.maxlength);
   this.rtl = H(a.rtl, !1, this.rtl);
   if (this.cache = b = H(a.cache, !0, this.cache)) {
-    this.F = null, this.L = typeof b === "number" ? b : 2e5, this.B = new Map(), this.D = new Map(), this.I = this.H = 128;
+    this.F = null, this.L = typeof b === "number" ? b : 2e5, this.C = new Map(), this.D = new Map(), this.I = this.H = 128;
   }
   this.h = "";
   this.J = null;
@@ -194,8 +194,8 @@ w.addReplacer = function(a, c) {
 w.encode = function(a, c) {
   if (this.cache && a.length <= this.H) {
     if (this.F) {
-      if (this.B.has(a)) {
-        return this.B.get(a);
+      if (this.C.has(a)) {
+        return this.C.get(a);
       }
     } else {
       this.F = setTimeout(la, 50, this);
@@ -203,7 +203,7 @@ w.encode = function(a, c) {
   }
   this.normalize && (typeof this.normalize === "function" ? a = this.normalize(a) : a = ja ? a.normalize("NFKD").replace(ja, "").toLowerCase() : a.toLowerCase());
   this.prepare && (a = this.prepare(a));
-  this.numeric && a.length > 3 && (a = a.replace(ha, "$1 $2").replace(ia, "$1 $2").replace(fa, "$1 "));
+  this.numeric && a.length > 3 && (a = a.replace(fa, "$1 $2").replace(ha, "$1 $2").replace(ea, "$1 "));
   const b = !(this.dedupe || this.mapper || this.filter || this.matcher || this.stemmer || this.replacer);
   let e = [], d = I(), f, g, k = this.split || this.split === "" ? a.split(this.split) : [a];
   for (let l = 0, m, p; l < k.length; l++) {
@@ -276,12 +276,12 @@ w.encode = function(a, c) {
     }
   }
   this.finalize && (e = this.finalize(e) || e);
-  this.cache && a.length <= this.H && (this.B.set(a, e), this.B.size > this.L && (this.B.clear(), this.H = this.H / 1.1 | 0));
+  this.cache && a.length <= this.H && (this.C.set(a, e), this.C.size > this.L && (this.C.clear(), this.H = this.H / 1.1 | 0));
   return e;
 };
 function la(a) {
   a.F = null;
-  a.B.clear();
+  a.C.clear();
   a.D.clear();
 }
 ;function ma(a, c, b) {
@@ -326,11 +326,11 @@ na.prototype.clear = function() {
   this.h = "";
 };
 const oa = {normalize:!1, numeric:!1, dedupe:!1};
-const ra = {};
-const sa = new Map([["b", "p"], ["v", "f"], ["w", "f"], ["z", "s"], ["x", "s"], ["d", "t"], ["n", "m"], ["c", "k"], ["g", "k"], ["j", "k"], ["q", "k"], ["i", "e"], ["y", "e"], ["u", "o"]]);
+const pa = {};
+const qa = new Map([["b", "p"], ["v", "f"], ["w", "f"], ["z", "s"], ["x", "s"], ["d", "t"], ["n", "m"], ["c", "k"], ["g", "k"], ["j", "k"], ["q", "k"], ["i", "e"], ["y", "e"], ["u", "o"]]);
 const ta = new Map([["ae", "a"], ["oe", "o"], ["sh", "s"], ["kh", "k"], ["th", "t"], ["ph", "f"], ["pf", "f"]]), ua = [/([^aeo])h(.)/g, "$1$2", /([aeo])h([^aeo]|$)/g, "$1$2", /(.)\1+/g, "$1"];
 const va = {a:"", e:"", i:"", o:"", u:"", y:"", b:1, f:1, p:1, v:1, c:2, g:2, j:2, k:2, q:2, s:2, x:2, z:2, "\u00df":2, d:3, t:3, l:4, m:5, n:5, r:6};
-var wa = {Exact:oa, Default:ra, Normalize:ra, LatinBalance:{mapper:sa}, LatinAdvanced:{mapper:sa, matcher:ta, replacer:ua}, LatinExtra:{mapper:sa, replacer:ua.concat([/(?!^)[aeo]/g, ""]), matcher:ta}, LatinSoundex:{dedupe:!1, include:{letter:!0}, finalize:function(a) {
+var wa = {Exact:oa, Default:pa, Normalize:pa, LatinBalance:{mapper:qa}, LatinAdvanced:{mapper:qa, matcher:ta, replacer:ua}, LatinExtra:{mapper:qa, replacer:ua.concat([/(?!^)[aeo]/g, ""]), matcher:ta}, LatinSoundex:{dedupe:!1, include:{letter:!0}, finalize:function(a) {
   for (let b = 0; b < a.length; b++) {
     var c = a[b];
     let e = c.charAt(0), d = va[e];
@@ -338,7 +338,7 @@ var wa = {Exact:oa, Default:ra, Normalize:ra, LatinBalance:{mapper:sa}, LatinAdv
     }
     a[b] = e;
   }
-}}, CJK:{split:""}, LatinExact:oa, LatinDefault:ra, LatinSimple:ra};
+}}, CJK:{split:""}, LatinExact:oa, LatinDefault:pa, LatinSimple:pa};
 function xa(a, c, b, e) {
   let d = [];
   for (let f = 0, g; f < a.index.length; f++) {
@@ -355,9 +355,9 @@ function xa(a, c, b, e) {
   }
   return d;
 }
-function Aa(a) {
-  if (!this || this.constructor !== Aa) {
-    return new Aa(a);
+function ya(a) {
+  if (!this || this.constructor !== ya) {
+    return new ya(a);
   }
   this.index = a ? [a] : [];
   this.length = a ? a.length : 0;
@@ -426,26 +426,26 @@ function Aa(a) {
     return !0;
   }});
 }
-Aa.prototype.clear = function() {
+ya.prototype.clear = function() {
   this.index.length = 0;
 };
-Aa.prototype.push = function() {
+ya.prototype.push = function() {
 };
-function Q(a = 8) {
-  if (!this || this.constructor !== Q) {
-    return new Q(a);
+function P(a = 8) {
+  if (!this || this.constructor !== P) {
+    return new P(a);
   }
   this.index = I();
   this.h = [];
   this.size = 0;
-  a > 32 ? (this.B = Ba, this.A = BigInt(a)) : (this.B = Ca, this.A = a);
+  a > 32 ? (this.C = za, this.A = BigInt(a)) : (this.C = Aa, this.A = a);
 }
-Q.prototype.get = function(a) {
-  const c = this.index[this.B(a)];
+P.prototype.get = function(a) {
+  const c = this.index[this.C(a)];
   return c && c.get(a);
 };
-Q.prototype.set = function(a, c) {
-  var b = this.B(a);
+P.prototype.set = function(a, c) {
+  var b = this.C(a);
   let e = this.index[b];
   e ? (b = e.size, e.set(a, c), (b -= e.size) && this.size++) : (this.index[b] = e = new Map([[a, c]]), this.h.push(e), this.size++);
 };
@@ -456,20 +456,20 @@ function R(a = 8) {
   this.index = I();
   this.h = [];
   this.size = 0;
-  a > 32 ? (this.B = Ba, this.A = BigInt(a)) : (this.B = Ca, this.A = a);
+  a > 32 ? (this.C = za, this.A = BigInt(a)) : (this.C = Aa, this.A = a);
 }
 R.prototype.add = function(a) {
-  var c = this.B(a);
+  var c = this.C(a);
   let b = this.index[c];
   b ? (c = b.size, b.add(a), (c -= b.size) && this.size++) : (this.index[c] = b = new Set([a]), this.h.push(b), this.size++);
 };
-w = Q.prototype;
+w = P.prototype;
 w.has = R.prototype.has = function(a) {
-  const c = this.index[this.B(a)];
+  const c = this.index[this.C(a)];
   return c && c.has(a);
 };
 w.delete = R.prototype.delete = function(a) {
-  const c = this.index[this.B(a)];
+  const c = this.index[this.C(a)];
   c && c.delete(a) && this.size--;
 };
 w.clear = R.prototype.clear = function() {
@@ -498,7 +498,7 @@ w.entries = R.prototype.entries = function*() {
     }
   }
 };
-function Ca(a) {
+function Aa(a) {
   let c = 2 ** this.A - 1;
   if (typeof a == "number") {
     return a & c;
@@ -509,7 +509,7 @@ function Ca(a) {
   }
   return this.A === 32 ? b + 2 ** 31 : b;
 }
-function Ba(a) {
+function za(a) {
   let c = BigInt(2) ** this.A - BigInt(1);
   var b = typeof a;
   if (b === "bigint") {
@@ -589,7 +589,7 @@ function Ga(a) {
     return b;
   };
 }
-;let V = 0;
+;let U = 0;
 function La(a = {}, c) {
   function b(k) {
     function h(l) {
@@ -603,11 +603,11 @@ function La(a = {}, c) {
       d ? this.worker.on("message", h) : this.worker.onmessage = h;
       if (a.config) {
         return new Promise(function(l) {
-          V > 1e9 && (V = 0);
-          f.h[++V] = function() {
+          U > 1e9 && (U = 0);
+          f.h[++U] = function() {
             l(f);
           };
-          f.worker.postMessage({id:V, task:"init", factory:e, options:a});
+          f.worker.postMessage({id:U, task:"init", factory:e, options:a});
         });
       }
       this.priority = a.priority || 4;
@@ -645,9 +645,9 @@ function W(a) {
     typeof e === "function" && (d = e, b.pop());
     e = new Promise(function(f) {
       a === "export" && typeof b[0] === "function" && (b[0] = null);
-      V > 1e9 && (V = 0);
-      c.h[++V] = f;
-      c.worker.postMessage({task:a, id:V, args:b});
+      U > 1e9 && (U = 0);
+      c.h[++U] = f;
+      c.worker.postMessage({task:a, id:U, args:b});
     });
     return d ? (e.then(d), this) : e;
   };
@@ -663,20 +663,20 @@ function Ma(a, c, b) {
       return this.update(a, c);
     }
     for (let k = 0, h; k < this.field.length; k++) {
-      h = this.B[k];
+      h = this.tree[k];
       var e = this.index.get(this.field[k]);
       if (typeof h === "function") {
         var d = h(c);
         d && e.add(a, d, b, !0);
       } else {
         if (d = h.G, !d || d(c)) {
-          h.constructor === String ? h = ["" + h] : N(h) && (h = [h]), Qa(c, h, this.D, 0, e, a, h[0], b);
+          h.constructor === String ? h = ["" + h] : N(h) && (h = [h]), Oa(c, h, this.A, 0, e, a, h[0], b);
         }
       }
     }
     if (this.tag) {
-      for (e = 0; e < this.A.length; e++) {
-        var f = this.A[e], g = this.F[e];
+      for (e = 0; e < this.tagtree.length; e++) {
+        var f = this.tagtree[e], g = this.tagfield[e];
         d = this.tag.get(g);
         let k = I();
         if (typeof f === "function") {
@@ -696,7 +696,7 @@ function Ma(a, c, b) {
           for (let h = 0, l, m; h < f.length; h++) {
             if (l = f[h], !k[l] && (k[l] = 1, (g = d.get(l)) ? m = g : d.set(l, m = []), !b || !m.includes(a))) {
               if (m.length === 2 ** 31 - 1) {
-                g = new Aa(m);
+                g = new ya(m);
                 if (this.fastupdate) {
                   for (let p of this.reg.values()) {
                     p.includes(m) && (p[p.indexOf(m)] = g);
@@ -728,12 +728,12 @@ function Ma(a, c, b) {
             if (!m) {
               continue;
             }
-            l = [l.O];
+            l = [l.N];
           } else if (N(l) || l.constructor === String) {
             k[l] = c[l];
             continue;
           }
-          Ra(c, k, l, 0, l[0], m);
+          Pa(c, k, l, 0, l[0], m);
         }
       }
       this.store.set(a, k || c);
@@ -742,21 +742,21 @@ function Ma(a, c, b) {
   }
   return this;
 };
-function Ra(a, c, b, e, d, f) {
+function Pa(a, c, b, e, d, f) {
   a = a[d];
   if (e === b.length - 1) {
     c[d] = f || a;
   } else if (a) {
     if (a.constructor === Array) {
       for (c = c[d] = Array(a.length), d = 0; d < a.length; d++) {
-        Ra(a, c, b, e, d);
+        Pa(a, c, b, e, d);
       }
     } else {
-      c = c[d] || (c[d] = I()), d = b[++e], Ra(a, c, b, e, d);
+      c = c[d] || (c[d] = I()), d = b[++e], Pa(a, c, b, e, d);
     }
   }
 }
-function Qa(a, c, b, e, d, f, g, k) {
+function Oa(a, c, b, e, d, f, g, k) {
   if (a = a[g]) {
     if (e === c.length - 1) {
       if (a.constructor === Array) {
@@ -772,15 +772,15 @@ function Qa(a, c, b, e, d, f, g, k) {
     } else {
       if (a.constructor === Array) {
         for (g = 0; g < a.length; g++) {
-          Qa(a, c, b, e, d, f, g, k);
+          Oa(a, c, b, e, d, f, g, k);
         }
       } else {
-        g = c[++e], Qa(a, c, b, e, d, f, g, k);
+        g = c[++e], Oa(a, c, b, e, d, f, g, k);
       }
     }
   }
 }
-;function Sa(a, c, b, e) {
+;function Qa(a, c, b, e) {
   if (!a.length) {
     return a;
   }
@@ -856,7 +856,7 @@ function Qa(a, c, b, e, d, f, g, k) {
           if (r && (u || a.await)) {
             u = 1;
             let v;
-            const A = a.C.length, E = new Promise(function(F) {
+            const A = a.B.length, E = new Promise(function(F) {
               v = F;
             });
             (function(F, B) {
@@ -867,7 +867,7 @@ function Qa(a, c, b, e, d, f, g, k) {
                 let C = t ? F.searchAsync(B) : F.search(B);
                 if (C.then) {
                   return C.then(function(z) {
-                    a.C[A] = z = z.result || z;
+                    a.B[A] = z = z.result || z;
                     v(z);
                     return z;
                   });
@@ -877,7 +877,7 @@ function Qa(a, c, b, e, d, f, g, k) {
                 return C;
               };
             })(n, Object.assign({}, d));
-            a.C.push(E);
+            a.B.push(E);
             f[c] = E;
             continue;
           } else {
@@ -906,9 +906,9 @@ function Qa(a, c, b, e, d, f, g, k) {
   }));
   if (u) {
     const t = Promise.all(f).then(function(n) {
-      for (let q = 0; q < a.C.length; q++) {
-        if (a.C[q] === t) {
-          a.C[q] = function() {
+      for (let q = 0; q < a.B.length; q++) {
+        if (a.B[q] === t) {
+          a.B[q] = function() {
             return b.call(a, n, g, k, h, l, m, p);
           };
           break;
@@ -916,9 +916,9 @@ function Qa(a, c, b, e, d, f, g, k) {
       }
       Wa(a);
     });
-    a.C.push(t);
+    a.B.push(t);
   } else if (a.await) {
-    a.C.push(function() {
+    a.B.push(function() {
       return b.call(a, f, g, k, h, l, m, p);
     });
   } else {
@@ -1106,28 +1106,28 @@ function bb(a, c, b, e, d, f, g) {
   let r, t;
   typeof h === "object" && (r = h.before, r === 0 && (r = -1), t = h.after, t === 0 && (t = -1), h = h.total || 9e5);
   p = new Map();
-  for (let Oa = 0, ea, db, pa; Oa < c.length; Oa++) {
-    let qa;
+  for (let Ra = 0, ia, jb, ra; Ra < c.length; Ra++) {
+    let sa;
     if (e) {
-      qa = c, pa = e;
+      sa = c, ra = e;
     } else {
-      var n = c[Oa];
-      pa = n.field;
-      if (!pa) {
+      var n = c[Ra];
+      ra = n.field;
+      if (!ra) {
         continue;
       }
-      qa = n.result;
+      sa = n.result;
     }
-    db = b.get(pa);
-    ea = db.encoder;
-    n = p.get(ea);
-    typeof n !== "string" && (n = ea.encode(a), p.set(ea, n));
-    for (let ya = 0; ya < qa.length; ya++) {
-      var q = qa[ya].doc;
+    jb = b.get(ra);
+    ia = jb.encoder;
+    n = p.get(ia);
+    typeof n !== "string" && (n = ia.encode(a), p.set(ia, n));
+    for (let Ba = 0; Ba < sa.length; Ba++) {
+      var q = sa[Ba].doc;
       if (!q) {
         continue;
       }
-      q = ca(q, pa);
+      q = ca(q, ra);
       if (!q) {
         continue;
       }
@@ -1137,23 +1137,23 @@ function bb(a, c, b, e, d, f, g) {
       }
       q = "";
       var v = [];
-      let za = [];
+      let Ca = [];
       var A = -1, E = -1, F = 0;
       for (var B = 0; B < x.length; B++) {
-        var C = x[B], z = ea.encode(C);
+        var C = x[B], z = ia.encode(C);
         z = z.length > 1 ? z.join(" ") : z[0];
         let y;
         if (z && C) {
-          var D = C.length, J = (ea.split ? C.replace(ea.split, "") : C).length - z.length, G = "", L = 0;
+          var D = C.length, J = (ia.split ? C.replace(ia.split, "") : C).length - z.length, G = "", L = 0;
           for (var O = 0; O < n.length; O++) {
-            var P = n[O];
-            if (P) {
-              var M = P.length;
+            var Q = n[O];
+            if (Q) {
+              var M = Q.length;
               M += J < 0 ? 0 : J;
-              L && M <= L || (P = z.indexOf(P), P > -1 && (G = (P ? C.substring(0, P) : "") + g + C.substring(P, P + M) + k + (P + M < D ? C.substring(P + M) : ""), L = M, y = !0));
+              L && M <= L || (Q = z.indexOf(Q), Q > -1 && (G = (Q ? C.substring(0, Q) : "") + g + C.substring(Q, Q + M) + k + (Q + M < D ? C.substring(Q + M) : ""), L = M, y = !0));
             }
           }
-          G && (h && (A < 0 && (A = q.length + (q ? 1 : 0)), E = q.length + (q ? 1 : 0) + G.length, F += D, za.push(v.length), v.push({match:G})), q += (q ? " " : "") + G);
+          G && (h && (A < 0 && (A = q.length + (q ? 1 : 0)), E = q.length + (q ? 1 : 0) + G.length, F += D, Ca.push(v.length), v.push({match:G})), q += (q ? " " : "") + G);
         }
         if (!y) {
           C = x[B], q += (q ? " " : "") + C, h && v.push({text:C});
@@ -1161,7 +1161,7 @@ function bb(a, c, b, e, d, f, g) {
           break;
         }
       }
-      F = za.length * (f.length - 2);
+      F = Ca.length * (f.length - 2);
       if (r || t || h && q.length - F > h) {
         if (F = h + F - u * 2, B = E - A, r > 0 && (B += r), t > 0 && (B += t), B <= F) {
           x = r ? A - (r > 0 ? r : 0) : A - ((F - B) / 2 | 0), v = t ? E + (t > 0 ? t : 0) : x + F, l || (x > 0 && q.charAt(x) !== " " && q.charAt(x - 1) !== " " && (x = q.indexOf(" ", x), x < 0 && (x = 0)), v < q.length && q.charAt(v - 1) !== " " && q.charAt(v) !== " " && (v = q.lastIndexOf(" ", v), v < E ? v = E : ++v)), q = (x ? d : "") + q.substring(x, v) + (v < q.length ? d : "");
@@ -1174,9 +1174,9 @@ function bb(a, c, b, e, d, f, g) {
           z = {};
           G = J = D = 0;
           for (O = L = 1;;) {
-            var U = void 0;
-            for (let y = 0, K; y < za.length; y++) {
-              K = za[y];
+            var V = void 0;
+            for (let y = 0, K; y < Ca.length; y++) {
+              K = Ca[y];
               if (G) {
                 if (J !== G) {
                   if (B[y + 1]) {
@@ -1217,7 +1217,7 @@ function bb(a, c, b, e, d, f, g) {
                   if (D + q.length + 1 <= h) {
                     q = " " + q, E[y] += q;
                   } else if (l) {
-                    U = h - D - 1, U > 0 && (q = " " + q.substring(0, U), E[y] += q), B[y + 1] = 1;
+                    V = h - D - 1, V > 0 && (q = " " + q.substring(0, V), E[y] += q), B[y + 1] = 1;
                   } else {
                     B[y + 1] = 1;
                     continue;
@@ -1261,7 +1261,7 @@ function bb(a, c, b, e, d, f, g) {
                   if (D + q.length + 1 <= h) {
                     q += " ", E[y] = q + E[y];
                   } else if (l) {
-                    U = q.length + 1 - (h - D), U >= 0 && U < q.length && (q = q.substring(U) + " ", E[y] = q + E[y]), B[y] = 1;
+                    V = q.length + 1 - (h - D), V >= 0 && V < q.length && (q = q.substring(V) + " ", E[y] = q + E[y]), B[y] = 1;
                   } else {
                     B[y] = 1;
                     continue;
@@ -1272,22 +1272,22 @@ function bb(a, c, b, e, d, f, g) {
                 r && (C[y] = r);
                 t && (z[y] = t);
                 y && D++;
-                let Pa;
+                let Sa;
                 K ? !y && u && (D += u) : (F[y] = 1, B[y] = 1);
-                K >= x.length - 1 ? Pa = 1 : K < v.length - 1 && v[K + 1].match ? Pa = 1 : u && (D += u);
+                K >= x.length - 1 ? Sa = 1 : K < v.length - 1 && v[K + 1].match ? Sa = 1 : u && (D += u);
                 D -= f.length - 2;
                 if (!y || D + q.length <= h) {
                   E[y] = q;
                 } else {
-                  U = L = O = F[y] = 0;
+                  V = L = O = F[y] = 0;
                   break;
                 }
-                Pa && (F[y + 1] = 1, B[y + 1] = 1);
+                Sa && (F[y + 1] = 1, B[y + 1] = 1);
               }
               D += q.length;
-              U = A[K] = 1;
+              V = A[K] = 1;
             }
-            if (U) {
+            if (V) {
               J === G ? G++ : J++;
             } else {
               J === G ? L = 0 : O = 0;
@@ -1305,7 +1305,7 @@ function bb(a, c, b, e, d, f, g) {
         }
       }
       m && (q = q.replace(m, " "));
-      qa[ya].highlight = q;
+      sa[Ba].highlight = q;
     }
     if (e) {
       break;
@@ -1342,7 +1342,7 @@ function bb(a, c, b, e, d, f, g) {
   if (a && a.then) {
     const l = this;
     a = a.then(function(m) {
-      l.C[0] = l.result = m.result || m;
+      l.B[0] = l.result = m.result || m;
       Wa(l);
     });
     e = [a];
@@ -1354,7 +1354,7 @@ function bb(a, c, b, e, d, f, g) {
   this.index = c || null;
   this.result = a || [];
   this.h = b;
-  this.C = e || [];
+  this.B = e || [];
   this.await = k || null;
   this.return = h || null;
   this.highlight = g || null;
@@ -1365,7 +1365,7 @@ w = X.prototype;
 w.limit = function(a) {
   if (this.await) {
     const c = this;
-    this.C.push(function() {
+    this.B.push(function() {
       return c.limit(a).result;
     });
   } else {
@@ -1391,7 +1391,7 @@ w.limit = function(a) {
 w.offset = function(a) {
   if (this.await) {
     const c = this;
-    this.C.push(function() {
+    this.B.push(function() {
       return c.offset(a).result;
     });
   } else {
@@ -1410,7 +1410,7 @@ w.offset = function(a) {
 w.boost = function(a) {
   if (this.await) {
     const c = this;
-    this.C.push(function() {
+    this.B.push(function() {
       return c.boost(a).result;
     });
   } else {
@@ -1422,19 +1422,19 @@ function Wa(a, c) {
   let b = a.result;
   var e = a.await;
   a.await = null;
-  for (let d = 0, f; d < a.C.length; d++) {
-    if (f = a.C[d]) {
+  for (let d = 0, f; d < a.B.length; d++) {
+    if (f = a.B[d]) {
       if (typeof f === "function") {
-        b = f(), a.C[d] = b = b.result || b, d--;
+        b = f(), a.B[d] = b = b.result || b, d--;
       } else if (f.h) {
-        b = f.h(), a.C[d] = b = b.result || b, d--;
+        b = f.h(), a.B[d] = b = b.result || b, d--;
       } else if (f.then) {
         return a.await = e;
       }
     }
   }
   e = a.return;
-  a.C = [];
+  a.B = [];
   a.return = null;
   c || e(b);
   return b;
@@ -1447,7 +1447,7 @@ w.resolve = function(a, c, b, e, d) {
       return g.resolve(a, c, b, e, d);
     });
   }
-  f.length && (typeof a === "object" ? (e = a.highlight || this.highlight, b = !!e || a.enrich, c = a.offset, a = a.limit) : (e = e || this.highlight, b = !!e || b), f = d ? b ? Ta.call(this.index, f) : f : Sa.call(this.index, f, a || 100, c, b));
+  f.length && (typeof a === "object" ? (e = a.highlight || this.highlight, b = !!e || a.enrich, c = a.offset, a = a.limit) : (e = e || this.highlight, b = !!e || b), f = d ? b ? Ta.call(this.index, f) : f : Qa.call(this.index, f, a || 100, c, b));
   return this.finalize(f, e);
 };
 w.finalize = function(a, c) {
@@ -1460,7 +1460,7 @@ w.finalize = function(a, c) {
   c && !this.query && console.warn('There was no query specified for highlighting. Please specify a query within the highlight resolver stage like { query: "...", highlight: ... }.');
   c && a.length && this.query && (a = cb(this.query, a, this.index.index, this.field, c));
   const b = this.return;
-  this.highlight = this.index = this.result = this.C = this.await = this.return = null;
+  this.highlight = this.index = this.result = this.B = this.await = this.return = null;
   this.query = this.field = "";
   b && b(a);
   return a;
@@ -1570,7 +1570,7 @@ function Ya(a, c, b, e, d) {
   }
   return f;
 }
-function eb(a, c, b, e, d) {
+function db(a, c, b, e, d) {
   const f = I(), g = [];
   for (let k = 0, h; k < c.length; k++) {
     h = c[k];
@@ -1671,7 +1671,7 @@ Na.prototype.search = function(a, c, b, e) {
               }
               f.push(e = e.db.tag(v[n + 1], c, x, q));
             } else {
-              e = fb.call(this, v[n], v[n + 1], c, x, q);
+              e = eb.call(this, v[n], v[n + 1], c, x, q);
             }
             d.push(r ? {field:v[n], tag:v[n + 1], result:e} : [e]);
           }
@@ -1703,7 +1703,7 @@ Na.prototype.search = function(a, c, b, e) {
   v = (this.worker || this.db) && !e && [];
   for (let C = 0, z, D, J; C < p.length; C++) {
     D = p[C];
-    if (this.db && this.tag && !this.B[C]) {
+    if (this.db && this.tag && !this.tree[C]) {
       continue;
     }
     let G;
@@ -1739,7 +1739,7 @@ Na.prototype.search = function(a, c, b, e) {
           }
         }
       } else {
-        for (let L = 0, O, P; L < n.length; L += 2) {
+        for (let L = 0, O, Q; L < n.length; L += 2) {
           O = this.tag.get(n[L]);
           if (!O) {
             if (console.warn("Tag '" + n[L] + ":" + n[L + 1] + "' will be skipped because there is no field '" + n[L] + "'."), h) {
@@ -1748,7 +1748,7 @@ Na.prototype.search = function(a, c, b, e) {
               return r ? d : new X(d, this);
             }
           }
-          if (P = (O = O && O.get(n[L + 1])) && O.length) {
+          if (Q = (O = O && O.get(n[L + 1])) && O.length) {
             E++, A.push(O);
           } else if (!h) {
             return r ? d : new X(d, this);
@@ -1756,7 +1756,7 @@ Na.prototype.search = function(a, c, b, e) {
         }
       }
       if (E) {
-        z = eb(z, A, c, x, r);
+        z = db(z, A, c, x, r);
         J = z.length;
         if (!J && !h) {
           return r ? z : new X(z, this);
@@ -1813,13 +1813,13 @@ Na.prototype.search = function(a, c, b, e) {
         d[D].result = z[D];
       }
       t && (d = cb(a, d, C.index, g, t));
-      return k ? gb(d) : d;
+      return k ? fb(d) : d;
     });
   }
   t && (d = cb(a, d, this.index, g, t));
-  return k ? gb(d) : d;
+  return k ? fb(d) : d;
 };
-function gb(a) {
+function fb(a) {
   const c = [], b = I(), e = I();
   for (let d = 0, f, g, k, h, l, m, p; d < a.length; d++) {
     f = a[d];
@@ -1833,7 +1833,7 @@ function gb(a) {
   }
   return c;
 }
-function fb(a, c, b, e, d) {
+function eb(a, c, b, e, d) {
   a = this.tag.get(a);
   if (!a) {
     return [];
@@ -1870,34 +1870,37 @@ function Ta(a) {
   }
   const c = a.document || a.doc || a;
   let b, e;
-  this.B = [];
+  this.tree = this.tree = [];
   this.field = [];
-  this.D = [];
-  this.key = (b = c.key || c.id) && hb(b, this.D) || "id";
+  this.A = [];
+  this.key = (b = c.key || c.id) && gb(b, this.A) || "id";
+  this._cfgKey = c.key || c.id || null;
   (e = a.keystore || 0) && (this.keystore = e);
   this.fastupdate = !!a.fastupdate;
-  this.reg = !this.fastupdate || a.worker || a.db ? e ? new R(e) : new Set() : e ? new Q(e) : new Map();
+  this.reg = !this.fastupdate || a.worker || a.db ? e ? new R(e) : new Set() : e ? new P(e) : new Map();
   this.h = (b = c.store || null) && b && b !== !0 && [];
-  this.store = b ? e ? new Q(e) : new Map() : null;
+  this.store = b ? e ? new P(e) : new Map() : null;
   this.cache = (b = a.cache || null) && new na(b);
   a.cache = !1;
   this.worker = a.worker || !1;
   this.priority = a.priority || 4;
-  this.index = ib.call(this, a, c);
+  this.index = hb.call(this, a, c);
   this.tag = null;
   if (b = c.tag) {
     if (typeof b === "string" && (b = [b]), b.length) {
       this.tag = new Map();
-      this.A = [];
-      this.F = [];
+      this.tagtree = [];
+      this.tagfield = [];
+      this.tagtree = this.tagtree;
+      this.tagfield = this.tagfield;
       for (let d = 0, f, g; d < b.length; d++) {
         f = b[d];
         g = f.field || f;
         if (!g) {
           throw Error("The tag field from the document descriptor is undefined.");
         }
-        f.custom ? this.A[d] = f.custom : (this.A[d] = hb(g, this.D), f.filter && (typeof this.A[d] === "string" && (this.A[d] = new String(this.A[d])), this.A[d].G = f.filter));
-        this.F[d] = g;
+        f.custom ? this.tagtree[d] = f.custom : (this.tagtree[d] = gb(g, this.A), f.filter && (typeof this.tagtree[d] === "string" && (this.tagtree[d] = new String(this.tagtree[d])), this.tagtree[d].G = f.filter));
+        this.tagfield[d] = g;
         this.tag.set(g, new Map());
       }
     }
@@ -1931,8 +1934,8 @@ w.mount = function(a) {
   }
   let c = this.field;
   if (this.tag) {
-    for (let f = 0, g; f < this.F.length; f++) {
-      g = this.F[f];
+    for (let f = 0, g; f < this.tagfield.length; f++) {
+      g = this.tagfield[f];
       var b = void 0;
       this.index.set(g, b = new T({}, this.reg));
       c === this.field && (c = c.slice(0));
@@ -1971,7 +1974,7 @@ w.destroy = function() {
   }
   return Promise.all(a);
 };
-function ib(a, c) {
+function hb(a, c) {
   const b = new Map();
   let e = c.index || c.field || c;
   N(e) && (e = [e]);
@@ -1986,19 +1989,19 @@ function ib(a, c) {
       b.set(g, d);
     }
     this.worker || b.set(g, new T(k, this.reg));
-    k.custom ? this.B[f] = k.custom : (this.B[f] = hb(g, this.D), k.filter && (typeof this.B[f] === "string" && (this.B[f] = new String(this.B[f])), this.B[f].G = k.filter));
+    k.custom ? this.tree[f] = k.custom : (this.tree[f] = gb(g, this.A), k.filter && (typeof this.tree[f] === "string" && (this.tree[f] = new String(this.tree[f])), this.tree[f].G = k.filter));
     this.field[f] = g;
   }
   if (this.h) {
     a = c.store;
     N(a) && (a = [a]);
     for (let f = 0, g, k; f < a.length; f++) {
-      g = a[f], k = g.field || g, g.custom ? (this.h[f] = g.custom, g.custom.O = k) : (this.h[f] = hb(k, this.D), g.filter && (typeof this.h[f] === "string" && (this.h[f] = new String(this.h[f])), this.h[f].G = g.filter));
+      g = a[f], k = g.field || g, g.custom ? (this.h[f] = g.custom, g.custom.N = k) : (this.h[f] = gb(k, this.A), g.filter && (typeof this.h[f] === "string" && (this.h[f] = new String(this.h[f])), this.h[f].G = g.filter));
     }
   }
   return b;
 }
-function hb(a, c) {
+function gb(a, c) {
   const b = a.split(":");
   let e = 0;
   for (let d = 0; d < b.length; d++) {
@@ -2069,10 +2072,24 @@ w.set = function(a, c) {
   return this;
 };
 w.searchCache = ma;
-w.export = jb;
+w.export = ib;
 w.import = kb;
+w.exportDocumentBulk = lb;
+w.importDocumentBulk = mb;
+w.serialize = nb;
 Fa(Na.prototype);
-function lb(a, c = 0) {
+function ob() {
+}
+function pb() {
+}
+function qb() {
+}
+function rb() {
+}
+function Y(a) {
+  return a.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/\r/g, "\\r");
+}
+function sb(a, c = 0) {
   let b = [], e = [];
   c && (c = 250000 / c * 5000 | 0);
   for (const d of a.entries()) {
@@ -2081,30 +2098,30 @@ function lb(a, c = 0) {
   e.length && b.push(e);
   return b;
 }
-function mb(a, c) {
+function tb(a, c) {
   c || (c = new Map());
   for (let b = 0, e; b < a.length; b++) {
     e = a[b], c.set(e[0], e[1]);
   }
   return c;
 }
-function nb(a, c = 0) {
+function ub(a, c = 0) {
   let b = [], e = [];
   c && (c = 250000 / c * 1000 | 0);
   for (const d of a.entries()) {
-    e.push([d[0], lb(d[1])[0] || []]), e.length === c && (b.push(e), e = []);
+    e.push([d[0], sb(d[1])[0] || []]), e.length === c && (b.push(e), e = []);
   }
   e.length && b.push(e);
   return b;
 }
-function ob(a, c) {
+function vb(a, c) {
   c || (c = new Map());
   for (let b = 0, e, d; b < a.length; b++) {
-    e = a[b], d = c.get(e[0]), c.set(e[0], mb(e[1], d));
+    e = a[b], d = c.get(e[0]), c.set(e[0], tb(e[1], d));
   }
   return c;
 }
-function pb(a) {
+function wb(a) {
   let c = [], b = [];
   for (const e of a.keys()) {
     b.push(e), b.length === 250000 && (c.push(b), b = []);
@@ -2112,115 +2129,432 @@ function pb(a) {
   b.length && c.push(b);
   return c;
 }
-function qb(a, c) {
+function xb(a, c) {
   c || (c = new Set());
   for (let b = 0; b < a.length; b++) {
     c.add(a[b]);
   }
   return c;
 }
-function rb(a, c, b, e, d, f, g = 0) {
-  const k = e && e.constructor === Array;
-  var h = k ? e.shift() : e;
-  if (!h) {
-    return this.export(a, c, d, f + 1);
+function yb(a) {
+  if (!a || typeof a === "string") {
+    return null;
   }
-  if ((h = a((c ? c + "." : "") + (g + 1) + "." + b, JSON.stringify(h))) && h.then) {
-    const l = this;
-    return h.then(function() {
-      return rb.call(l, a, c, b, k ? e : null, d, f, g + 1);
+  const c = Object.keys(wa);
+  for (let b = 0; b < c.length; b++) {
+    if (wa[c[b]] === a) {
+      return c[b];
+    }
+  }
+  return null;
+}
+function zb(a) {
+  const c = [];
+  a.tokenize && a.tokenize !== "strict" && c.push('tokenize:"' + a.tokenize + '"');
+  a.resolution !== void 0 && a.resolution !== 9 && c.push("resolution:" + a.resolution);
+  if (a.depth) {
+    var b = ["depth:" + a.depth];
+    a.bidirectional || b.push("bidirectional:false");
+    a.resolution_ctx !== void 0 && a.resolution_ctx !== 3 && b.push("resolution:" + a.resolution_ctx);
+    c.push("context:{" + b.join(",") + "}");
+  }
+  a.rtl && c.push("rtl:true");
+  if (a._encoderOpt) {
+    if (b = a._encoderOpt) {
+      if (typeof b === "string") {
+        b = 'Charset["' + b + '"]';
+      } else {
+        var e = yb(b);
+        b = e ? 'Charset["' + e + '"]' : typeof b === "function" ? b.toString() : null;
+      }
+    } else {
+      b = null;
+    }
+    b && c.push("encoder:" + b);
+  }
+  a.score && c.push("score:" + a.score.toString());
+  a.priority && a.priority !== 4 && c.push("priority:" + a.priority);
+  a.keystore && c.push("keystore:" + a.keystore);
+  return "{" + c.join(",") + "}";
+}
+function Ab(a) {
+  const c = new pb();
+  a.tokenize && a.tokenize !== "strict" && (c.tokenize = a.tokenize);
+  a.resolution !== 9 && (c.resolution = a.resolution);
+  if (a.depth) {
+    var b = new ob();
+    b.depth = a.depth;
+    a.bidirectional || (b.bidirectional = !1);
+    a.resolution_ctx !== 3 && (b.resolution = a.resolution_ctx);
+    c.context = b;
+  }
+  a.rtl && (c.rtl = !0);
+  if (a._encoderOpt) {
+    if (b = a._encoderOpt) {
+      if (typeof b !== "string") {
+        var e = yb(b);
+        b = e ? e : typeof b === "function" ? b.toString() : null;
+      }
+    } else {
+      b = null;
+    }
+    b && (c.encoder = b);
+  }
+  a.score && (c.score = a.score.toString());
+  a.priority && a.priority !== 4 && (c.priority = a.priority);
+  a.keystore && (c.keystore = a.keystore);
+  return c;
+}
+function Bb(a) {
+  const c = new rb();
+  c.id = a._cfgKey || a.key || "id";
+  c.fields = [];
+  for (let b = 0; b < a.field.length; b++) {
+    const e = a.field[b], d = a.index.get(e), f = new qb();
+    f.field = e;
+    d && Object.assign(f, Ab(d));
+    c.fields.push(f);
+  }
+  a.tagfield && a.tagfield.length && (c.tagfields = a.tagfield.slice());
+  a.store !== null && (c.store = !0);
+  return c;
+}
+function Cb(a, c) {
+  c.tokenize && (a.tokenize = c.tokenize);
+  c.resolution !== void 0 && (a.resolution = c.resolution);
+  c.context && (a.depth = c.context.depth || 0, c.context.bidirectional !== void 0 && (a.bidirectional = c.context.bidirectional), c.context.resolution !== void 0 && (a.resolution_ctx = c.context.resolution));
+  c.rtl !== void 0 && (a.rtl = c.rtl);
+  if (c.encoder) {
+    let b;
+    const e = c.encoder;
+    if (typeof e === "string" && wa[e]) {
+      b = wa[e];
+    } else if (typeof e === "string") {
+      try {
+        b = (new Function("return (" + e + ")"))();
+      } catch (d) {
+      }
+    }
+    b && (a.encoder = b.encode ? b : typeof b === "object" ? new ka(b) : {encode:b}, a._encoderOpt = c.encoder);
+  }
+  if (c.score && typeof c.score === "string") {
+    try {
+      const b = (new Function("return (" + c.score + ")"))();
+      typeof b === "function" && (a.score = b);
+    } catch (b) {
+    }
+  }
+  c.priority !== void 0 && (a.priority = c.priority);
+  c.keystore && (c = c.keystore, a.keystore = c, a.map.size || (a.map = new P(c)), a.ctx.size || (a.ctx = new P(c)));
+}
+function Db(a, c, b, e, d, f, g = 0, k = !1) {
+  const h = e && e.constructor === Array;
+  var l = h ? e.shift() : e;
+  if (!l) {
+    return this.export(a, c, d, f + 1, k);
+  }
+  if ((l = a((c ? c + "." : "") + (g + 1) + "." + b, k ? l : JSON.stringify(l))) && l.then) {
+    const m = this;
+    return l.then(function() {
+      return Db.call(m, a, c, b, h ? e : null, d, f, g + 1, k);
     });
   }
-  return rb.call(this, a, c, b, k ? e : null, d, f, g + 1);
+  return Db.call(this, a, c, b, h ? e : null, d, f, g + 1, k);
 }
-function jb(a, c, b = 0, e = 0) {
-  if (b < this.field.length) {
-    const g = this.field[b];
-    if ((c = this.index.get(g).export(a, g, b, e = 1)) && c.then) {
-      const k = this;
-      return c.then(function() {
-        return k.export(a, g, b + 1);
-      });
-    }
-    return this.export(a, g, b + 1);
-  }
-  let d, f;
+function Eb(a, c, b = 0, e = 0, d = !1) {
+  let f, g;
   switch(e) {
     case 0:
-      d = "reg";
-      f = pb(this.reg);
+      f = "reg";
+      g = wb(this.reg);
+      break;
+    case 1:
+      f = "cfg";
+      g = [Ab(this)];
+      break;
+    case 2:
+      f = "map";
+      g = sb(this.map, this.reg.size);
+      break;
+    case 3:
+      f = "ctx";
+      g = ub(this.ctx, this.reg.size);
+      break;
+    default:
+      return;
+  }
+  return Db.call(this, a, c, f, g, b, e, 0, d);
+}
+function Fb(a, c) {
+  if (a && (a instanceof Map || Array.isArray(a))) {
+    for (const [b, e] of a) {
+      Fb.call(this, b, e);
+    }
+  } else {
+    if (c) {
+      switch(typeof c === "string" && (c = JSON.parse(c)), a = a.split("."), a[a.length - 1] === "json" && a.pop(), a.length === 3 && a.shift(), a = a.length > 1 ? a[1] : a[0], a) {
+        case "cfg":
+          Cb(this, c);
+          break;
+        case "reg":
+          this.fastupdate = !1;
+          this.reg = xb(c, this.reg);
+          break;
+        case "map":
+          this.map = tb(c, this.map);
+          break;
+        case "ctx":
+          this.ctx = vb(c, this.ctx);
+      }
+    }
+  }
+}
+function ib(a, c, b = -1, e = 0, d = !1) {
+  if (b === -1) {
+    e = Bb(this);
+    if ((e = a("1.cfg", d ? e : JSON.stringify(e))) && e.then) {
+      const k = this;
+      return e.then(function() {
+        return k.export(a, null, 0, 0, d);
+      });
+    }
+    return this.export(a, null, 0, 0, d);
+  }
+  if (b < this.field.length) {
+    const k = this.field[b];
+    if ((c = this.index.get(k).export(a, k, b, e = 1, d)) && c.then) {
+      const h = this;
+      return c.then(function() {
+        return h.export(a, k, b + 1, 0, d);
+      });
+    }
+    return this.export(a, k, b + 1, 0, d);
+  }
+  let f, g;
+  switch(e) {
+    case 0:
+      f = "reg";
+      g = wb(this.reg);
       c = null;
       break;
     case 1:
-      d = "tag";
-      f = this.tag && nb(this.tag, this.reg.size);
+      f = "tag";
+      g = this.tag && ub(this.tag, this.reg.size);
       c = null;
       break;
     case 2:
-      d = "doc";
-      f = this.store && lb(this.store);
+      f = "doc";
+      g = this.store && sb(this.store);
       c = null;
       break;
     default:
       return;
   }
-  return rb.call(this, a, c, d, f || null, b, e);
+  return Db.call(this, a, c, f, g || null, b, e, 0, d);
 }
 function kb(a, c) {
-  var b = a.split(".");
-  b[b.length - 1] === "json" && b.pop();
-  const e = b.length > 2 ? b[0] : "";
-  b = b.length > 2 ? b[2] : b[1];
-  if (this.worker && e) {
-    return this.index.get(e).import(a);
-  }
-  if (c) {
-    typeof c === "string" && (c = JSON.parse(c));
-    if (e) {
-      return this.index.get(e).import(b, c);
+  if (a && (a instanceof Map || Array.isArray(a))) {
+    for (const [f, g] of a) {
+      kb.call(this, f, g);
     }
-    switch(b) {
-      case "reg":
-        this.fastupdate = !1;
-        this.reg = qb(c, this.reg);
-        for (let d = 0, f; d < this.field.length; d++) {
-          f = this.index.get(this.field[d]), f.fastupdate = !1, f.reg = this.reg;
-        }
-        if (this.worker) {
-          c = [];
-          for (const d of this.index.values()) {
-            c.push(d.import(a));
+  } else {
+    var b = a.split(".");
+    b[b.length - 1] === "json" && b.pop();
+    var e = b.length > 2 ? b[0] : "";
+    b = b.length > 2 ? b[2] : b[1];
+    if (this.worker && e) {
+      return this.index.get(e).import(a);
+    }
+    if (c) {
+      typeof c === "string" && (c = JSON.parse(c));
+      if (e) {
+        return this.index.get(e).import(b, c);
+      }
+      switch(b) {
+        case "reg":
+          this.fastupdate = !1;
+          this.reg = xb(c, this.reg);
+          for (let f = 0, g; f < this.field.length; f++) {
+            g = this.index.get(this.field[f]), g.fastupdate = !1, g.reg = this.reg;
           }
-          return Promise.all(c);
-        }
-        break;
-      case "tag":
-        this.tag = ob(c, this.tag);
-        break;
-      case "doc":
-        this.store = mb(c, this.store);
+          if (this.worker) {
+            c = [];
+            for (var d of this.index.values()) {
+              c.push(d.import(a));
+            }
+            return Promise.all(c);
+          }
+          break;
+        case "tag":
+          this.tag = vb(c, this.tag);
+          break;
+        case "doc":
+          this.store = tb(c, this.store);
+          break;
+        case "cfg":
+          a = c;
+          if (a.id || a.key) {
+            this.key = a.id || a.key;
+          }
+          if (!this.field.length && a.fields && a.fields.length) {
+            for (d = 0; d < a.fields.length; d++) {
+              c = a.fields[d], e = typeof c === "string" ? c : c.field, this.field.push(e), b = e.split(":"), this.tree[d] = b.length > 1 ? b : b[0], this.index.has(e) || (b = new T({}, this.reg), typeof c === "object" && Cb(b, c), this.index.set(e, b));
+            }
+          }
+          if (a.tagfields && a.tagfields.length && !this.tag) {
+            for (this.tagtree || (this.tagtree = []), this.tag = new Map(), this.tagfield = a.tagfields, d = 0; d < a.tagfields.length; d++) {
+              c = a.tagfields[d].split(":"), this.tagtree[d] = c.length > 1 ? c : c[0], this.tag.set(a.tagfields[d], new Map());
+            }
+          }
+          a.store && !this.store && (this.store = new Map());
+      }
     }
   }
 }
-function sb(a, c) {
+function Gb(a, c) {
   let b = "";
   for (const e of a.entries()) {
     a = e[0];
     const d = e[1];
     let f = "";
     for (let g = 0, k; g < d.length; g++) {
-      k = d[g] || [""];
+      k = d[g];
       let h = "";
-      for (let l = 0; l < k.length; l++) {
-        h += (h ? "," : "") + (c === "string" ? '"' + k[l] + '"' : k[l]);
+      if (k && k.length) {
+        for (let l = 0; l < k.length; l++) {
+          h += (h ? "," : "") + (c === "string" ? '"' + Y(k[l]) + '"' : k[l]);
+        }
+        h = "[" + h + "]";
+      } else {
+        h = "null";
       }
-      h = "[" + h + "]";
       f += (f ? "," : "") + h;
     }
-    f = '["' + a + '",[' + f + "]]";
+    f = '["' + Y(a) + '",[' + f + "]]";
     b += (b ? "," : "") + f;
   }
   return b;
+}
+function Hb(a, c = "string") {
+  let b = "";
+  for (const e of a.entries()) {
+    a = e[0];
+    const d = e[1];
+    let f = "";
+    for (let g = 0; g < d.length; g++) {
+      f += (f ? "," : "") + (c === "string" ? '"' + Y(d[g]) + '"' : d[g]);
+    }
+    b += (b ? "," : "") + '["' + Y(a) + '",[' + f + "]]";
+  }
+  return b;
+}
+function nb(a = !0, c = !1, b = !1) {
+  var e = "", d = void 0;
+  if (this.reg && this.reg.size) {
+    var f = "";
+    for (var g of this.reg.keys()) {
+      d || (d = typeof g), f += (f ? "," : "") + (d === "string" ? '"' + Y(g) + '"' : g);
+    }
+    e += "doc.reg=new Set([" + f + "]);";
+    for (var k of this.field) {
+      e += 'doc.index.get("' + Y(k) + '").reg=doc.reg;';
+    }
+  }
+  if (this.index && this.index.size) {
+    for (var h of this.field) {
+      if ((g = this.index.get(h)) && g.map && g.map.size && ((f = Gb(g.map, d)) && (e += 'doc.index.get("' + Y(h) + '").map=new Map([' + f + "]);"), g.ctx && g.ctx.size)) {
+        f = "";
+        for (var l of g.ctx.entries()) {
+          if (g = l[0], k = Gb(l[1], d)) {
+            k = "new Map([" + k + "])", k = '["' + Y(g) + '",' + k + "]", f += (f ? "," : "") + k;
+          }
+        }
+        f && (e += 'doc.index.get("' + Y(h) + '").ctx=new Map([' + f + "]);");
+      }
+    }
+  }
+  if (this.tag && this.tagfield) {
+    for (h = 0; h < this.tagfield.length; h++) {
+      l = this.tagfield[h], (f = this.tag.get(l)) && f.size && (f = Hb(f, d)) && (e += 'doc.tag.set("' + Y(l) + '",new Map([' + f + "]));");
+    }
+  }
+  if (this.store && this.store.size) {
+    d = "";
+    for (var m of this.store.entries()) {
+      h = m[0], l = JSON.stringify(m[1]), d += (d ? "," : "") + "[" + (typeof h === "string" ? '"' + Y(h) + '"' : h) + "," + l + "]";
+    }
+    d && (e += "doc.store=new Map([" + d + "]);");
+  }
+  if (b) {
+    m = this._cfgKey || this.key || "id";
+    b = "";
+    for (d = 0; d < this.field.length; d++) {
+      h = this.field[d], l = (l = this.index.get(h)) ? zb(l).slice(1, -1) : "", b += (b ? "," : "") + '{field:"' + h + '"' + (l ? "," + l : "") + "}";
+    }
+    m = ['id:"' + m + '"'];
+    b && m.push("index:[" + b + "]");
+    if (this.tagfield && this.tagfield.length) {
+      b = "";
+      for (d = 0; d < this.tagfield.length; d++) {
+        b += (b ? "," : "") + '{field:"' + this.tagfield[d] + '"}';
+      }
+      m.push("tag:[" + b + "]");
+    }
+    this.store !== null && m.push("store:true");
+    e = "const {Document,Charset}=FlexSearch;const doc=new Document({document:{" + (m.join(",") + "}});") + e + "return doc;";
+    a = a ? "function inject(FlexSearch){" + e + "}" : e;
+    return c ? Ib(a) : a;
+  }
+  a = a ? "function inject(doc){" + e + "}" : e;
+  return c ? Ib(a) : a;
+}
+async function lb(a = !1) {
+  const c = new Map();
+  await ib.call(this, (e, d) => {
+    c.set(e, d);
+    return null;
+  }, null, -1, 0, !0);
+  const b = JSON.stringify([...c]);
+  return a ? Ib(b) : b;
+}
+async function mb(a, c = !1) {
+  if (c) {
+    if (typeof a === "string" || !a) {
+      throw new TypeError("Compressed import expects a Uint8Array source.");
+    }
+    a = await Jb(a);
+  } else {
+    if (a === null) {
+      throw new TypeError("Import source must not be null.");
+    }
+    a = typeof a === "string" ? a : (new TextDecoder()).decode(a);
+  }
+  a = JSON.parse(a);
+  return kb.call(this, a);
+}
+async function Ib(a) {
+  var c = new CompressionStream("gzip");
+  const b = c.writable.getWriter(), e = new TextEncoder();
+  c = (new Response(c.readable)).arrayBuffer();
+  try {
+    await b.write(e.encode(a)), await b.close();
+  } catch (d) {
+    throw c.catch(() => {
+    }), d;
+  }
+  return new Uint8Array(await c);
+}
+async function Jb(a) {
+  var c = new DecompressionStream("gzip");
+  const b = c.writable.getWriter();
+  c = (new Response(c.readable)).arrayBuffer();
+  try {
+    await b.write(a), await b.close();
+  } catch (e) {
+    throw c.catch(() => {
+    }), e;
+  }
+  return (new TextDecoder()).decode(await c);
 }
 ;T.prototype.remove = function(a, c) {
   const b = this.reg.size && (this.fastupdate ? this.reg.get(a) : this.reg.has(a));
@@ -2237,15 +2571,15 @@ function sb(a, c) {
         }
       }
     } else {
-      tb(this.map, a), this.depth && tb(this.ctx, a);
+      Kb(this.map, a), this.depth && Kb(this.ctx, a);
     }
     c || this.reg.delete(a);
   }
-  this.db && (this.commit_task.push({del:a}), this.M && ub(this));
+  this.db && (this.commit_task.push({del:a}), this.M && Lb(this));
   this.cache && this.cache.remove(a);
   return this;
 };
-function tb(a, c) {
+function Kb(a, c) {
   let b = 0;
   var e = typeof c === "undefined";
   if (a.constructor === Array) {
@@ -2274,12 +2608,12 @@ function tb(a, c) {
     }
   } else {
     for (let d of a.entries()) {
-      e = d[0], tb(d[1], c) ? b++ : a.delete(e);
+      e = d[0], Kb(d[1], c) ? b++ : a.delete(e);
     }
   }
   return b;
 }
-;const vb = {memory:{resolution:1}, performance:{resolution:3, fastupdate:!0, context:{depth:1, resolution:1}}, match:{tokenize:"full"}, score:{resolution:9, context:{depth:2, resolution:3}}};
+;const Mb = {memory:{resolution:1}, performance:{resolution:3, fastupdate:!0, context:{depth:1, resolution:1}}, match:{tokenize:"full"}, score:{resolution:9, context:{depth:2, resolution:3}}};
 T.prototype.add = function(a, c, b, e) {
   if (c && (a || a === 0)) {
     if (!e && !b && this.reg.has(a)) {
@@ -2294,15 +2628,15 @@ T.prototype.add = function(a, c, b, e) {
         let t = c[this.rtl ? l - 1 - r : r];
         var d = t.length;
         if (d && (e || !p[t])) {
-          var f = this.score ? this.score(c, t, r, null, 0) : wb(u, l, r), g = "";
+          var f = this.score ? this.score(c, t, r, null, 0) : Nb(u, l, r), g = "";
           switch(this.tokenize) {
             case "tolerant":
-              Y(this, p, t, f, a, b);
+              Z(this, p, t, f, a, b);
               if (d > 2) {
                 for (let n = 1, q, x, v, A; n < d - 1; n++) {
-                  q = t.charAt(n), x = t.charAt(n + 1), v = t.substring(0, n) + x, A = t.substring(n + 2), g = v + q + A, Y(this, p, g, f, a, b), g = v + A, Y(this, p, g, f, a, b);
+                  q = t.charAt(n), x = t.charAt(n + 1), v = t.substring(0, n) + x, A = t.substring(n + 2), g = v + q + A, Z(this, p, g, f, a, b), g = v + A, Z(this, p, g, f, a, b);
                 }
-                Y(this, p, t.substring(0, t.length - 1), f, a, b);
+                Z(this, p, t.substring(0, t.length - 1), f, a, b);
               }
               break;
             case "full":
@@ -2311,8 +2645,8 @@ T.prototype.add = function(a, c, b, e) {
                   for (f = d; f > n; f--) {
                     g = t.substring(n, f);
                     q = this.rtl ? d - 1 - n : n;
-                    var k = this.score ? this.score(c, t, r, g, q) : wb(u, l, r, d, q);
-                    Y(this, p, g, k, a, b);
+                    var k = this.score ? this.score(c, t, r, g, q) : Nb(u, l, r, d, q);
+                    Z(this, p, g, k, a, b);
                   }
                 }
                 break;
@@ -2322,25 +2656,25 @@ T.prototype.add = function(a, c, b, e) {
               if (d > 1) {
                 for (k = d - 1; k > 0; k--) {
                   g = t[this.rtl ? d - 1 - k : k] + g;
-                  var h = this.score ? this.score(c, t, r, g, k) : wb(u, l, r, d, k);
-                  Y(this, p, g, h, a, b);
+                  var h = this.score ? this.score(c, t, r, g, k) : Nb(u, l, r, d, k);
+                  Z(this, p, g, h, a, b);
                 }
                 g = "";
               }
             case "forward":
               if (d > 1) {
                 for (k = 0; k < d; k++) {
-                  g += t[this.rtl ? d - 1 - k : k], Y(this, p, g, f, a, b);
+                  g += t[this.rtl ? d - 1 - k : k], Z(this, p, g, f, a, b);
                 }
                 break;
               }
             default:
-              if (Y(this, p, t, f, a, b), e && l > 1 && r < l - 1) {
-                for (d = this.N, g = t, f = Math.min(e + 1, this.rtl ? r + 1 : l - r), k = 1; k < f; k++) {
+              if (Z(this, p, t, f, a, b), e && l > 1 && r < l - 1) {
+                for (d = this.resolution_ctx, g = t, f = Math.min(e + 1, this.rtl ? r + 1 : l - r), k = 1; k < f; k++) {
                   t = c[this.rtl ? l - 1 - r - k : r + k];
                   h = this.bidirectional && t > g;
-                  const n = this.score ? this.score(c, g, r, t, k - 1) : wb(d + (l / 2 > d ? 0 : 1), l, r, f - 1, k - 1);
-                  Y(this, m, h ? g : t, n, a, b, h ? t : g);
+                  const n = this.score ? this.score(c, g, r, t, k - 1) : Nb(d + (l / 2 > d ? 0 : 1), l, r, f - 1, k - 1);
+                  Z(this, m, h ? g : t, n, a, b, h ? t : g);
                 }
               }
           }
@@ -2349,13 +2683,13 @@ T.prototype.add = function(a, c, b, e) {
       this.fastupdate || this.reg.add(a);
     }
   }
-  this.db && (this.commit_task.push(b ? {ins:a} : {del:a}), this.M && ub(this));
+  this.db && (this.commit_task.push(b ? {ins:a} : {del:a}), this.M && Lb(this));
   return this;
 };
-function Y(a, c, b, e, d, f, g) {
+function Z(a, c, b, e, d, f, g) {
   let k, h;
   if (!(k = c[b]) || g && !k[g]) {
-    g ? (c = k || (c[b] = I()), c[g] = 1, h = a.ctx, (k = h.get(g)) ? h = k : h.set(g, h = a.keystore ? new Q(a.keystore) : new Map())) : (h = a.map, c[b] = 1);
+    g ? (c = k || (c[b] = I()), c[g] = 1, h = a.ctx, (k = h.get(g)) ? h = k : h.set(g, h = a.keystore ? new P(a.keystore) : new Map())) : (h = a.map, c[b] = 1);
     (k = h.get(b)) ? h = k : h.set(b, h = k = []);
     if (f) {
       for (let l = 0, m; l < k.length; l++) {
@@ -2372,7 +2706,7 @@ function Y(a, c, b, e, d, f, g) {
     h = h[e] || (h[e] = []);
     h.push(d);
     if (h.length === 2 ** 31 - 1) {
-      c = new Aa(h);
+      c = new ya(h);
       if (a.fastupdate) {
         for (let l of a.reg.values()) {
           l.includes(h) && (l[l.indexOf(h)] = c);
@@ -2383,7 +2717,7 @@ function Y(a, c, b, e, d, f, g) {
     a.fastupdate && ((e = a.reg.get(d)) ? e.push(h) : a.reg.set(d, [h]));
   }
 }
-function wb(a, c, b, e, d) {
+function Nb(a, c, b, e, d) {
   return b && a > 1 ? c + (e || 0) <= a ? b + (d || 0) : (a - 1) / (c + (e || 0)) * (b + (d || 0)) + 1 | 0 : 0;
 }
 ;T.prototype.search = function(a, c, b) {
@@ -2399,14 +2733,14 @@ function wb(a, c, b, e, d) {
   d = r.length;
   c = c || (h ? 100 : 0);
   if (d === 1) {
-    return xb.call(this, r[0], "", c, k, h, u, l);
+    return Ob.call(this, r[0], "", c, k, h, u, l);
   }
   if (d === 2 && f && !g) {
-    return xb.call(this, r[1], r[0], c, k, h, u, l);
+    return Ob.call(this, r[1], r[0], c, k, h, u, l);
   }
   let t = I(), n = 0, q;
   f && (q = r[0], n = 1);
-  p || p === 0 || (p = q ? this.N : this.resolution);
+  p || p === 0 || (p = q ? this.resolution_ctx : this.resolution);
   if (this.db) {
     if (this.db.search && (b = this.db.search(this, r, c, k, g, h, u, l), b !== !1)) {
       return b;
@@ -2416,8 +2750,8 @@ function wb(a, c, b, e, d) {
       for (let v, A; n < d; n++) {
         if ((A = r[n]) && !t[A]) {
           t[A] = 1;
-          v = await yb(x, A, q, 0, 0, !1, !1);
-          if (v = zb(v, e, g, p)) {
+          v = await Pb(x, A, q, 0, 0, !1, !1);
+          if (v = Qb(v, e, g, p)) {
             e = v;
             break;
           }
@@ -2425,14 +2759,14 @@ function wb(a, c, b, e, d) {
         }
         g && q && n === d - 1 && !e.length && (p = x.resolution, q = "", n = -1, t = I());
       }
-      return Ab(e, p, c, k, g, m, h);
+      return Rb(e, p, c, k, g, m, h);
     }();
   }
   for (let x, v; n < d; n++) {
     if ((v = r[n]) && !t[v]) {
       t[v] = 1;
-      x = yb(this, v, q, 0, 0, !1, !1);
-      if (x = zb(x, e, g, p)) {
+      x = Pb(this, v, q, 0, 0, !1, !1);
+      if (x = Qb(x, e, g, p)) {
         e = x;
         break;
       }
@@ -2440,24 +2774,24 @@ function wb(a, c, b, e, d) {
     }
     g && q && n === d - 1 && !e.length && (p = this.resolution, q = "", n = -1, t = I());
   }
-  return Ab(e, p, c, k, g, m, h);
+  return Rb(e, p, c, k, g, m, h);
 };
-function Ab(a, c, b, e, d, f, g) {
+function Rb(a, c, b, e, d, f, g) {
   let k = a.length, h = a;
   if (k > 1) {
     h = $a(a, c, b, e, d, f, g);
   } else if (k === 1) {
-    return g ? Sa.call(null, a[0], b, e) : new X(a[0], this);
+    return g ? Qa.call(null, a[0], b, e) : new X(a[0], this);
   }
   return g ? h : new X(h, this);
 }
-function xb(a, c, b, e, d, f, g) {
-  a = yb(this, a, c, b, e, d, f, g);
+function Ob(a, c, b, e, d, f, g) {
+  a = Pb(this, a, c, b, e, d, f, g);
   return this.db ? a.then(function(k) {
     return d ? k || [] : new X(k, this);
-  }) : a && a.length ? d ? Sa.call(this, a, b, e) : new X(a, this) : d ? [] : new X([], this);
+  }) : a && a.length ? d ? Qa.call(this, a, b, e) : new X(a, this) : d ? [] : new X([], this);
 }
-function zb(a, c, b, e) {
+function Qb(a, c, b, e) {
   let d = [];
   if (a && a.length) {
     if (a.length <= e) {
@@ -2478,7 +2812,7 @@ function zb(a, c, b, e) {
     return d;
   }
 }
-function yb(a, c, b, e, d, f, g, k) {
+function Pb(a, c, b, e, d, f, g, k) {
   let h;
   b && (h = a.bidirectional && c > b) && (h = b, b = c, c = h);
   if (a.db) {
@@ -2493,13 +2827,14 @@ function yb(a, c, b, e, d, f, g, k) {
   }
   if (a) {
     var b = N(a) ? a : a.preset;
-    b && (vb[b] || console.warn("Preset not found: " + b), a = Object.assign({}, vb[b], a));
+    b && (Mb[b] || console.warn("Preset not found: " + b), a = Object.assign({}, Mb[b], a));
   } else {
     a = {};
   }
   b = a.context;
   const e = b === !0 ? {depth:1} : b || {}, d = N(a.encoder) ? wa[a.encoder] : a.encode || a.encoder || {};
   this.encoder = d.encode ? d : typeof d === "object" ? new ka(d) : {encode:d};
+  this._encoderOpt = a.encoder || a.encode || null;
   this.resolution = a.resolution || 9;
   this.tokenize = b = (b = a.tokenize) && b !== "default" && b !== "exact" && b || "strict";
   this.depth = b === "strict" && e.depth || 0;
@@ -2508,10 +2843,10 @@ function yb(a, c, b, e, d, f, g, k) {
   this.score = a.score || null;
   e && e.depth && this.tokenize !== "strict" && console.warn('Context-Search could not applied, because it is just supported when using the tokenizer "strict".');
   (b = a.keystore || 0) && (this.keystore = b);
-  this.map = b ? new Q(b) : new Map();
-  this.ctx = b ? new Q(b) : new Map();
-  this.reg = c || (this.fastupdate ? b ? new Q(b) : new Map() : b ? new R(b) : new Set());
-  this.N = e.resolution || 3;
+  this.map = b ? new P(b) : new Map();
+  this.ctx = b ? new P(b) : new Map();
+  this.reg = c || (this.fastupdate ? b ? new P(b) : new Map() : b ? new R(b) : new Set());
+  this.resolution_ctx = e.resolution || 3;
   this.rtl = d.rtl || a.rtl || !1;
   this.cache = (b = a.cache || null) && new na(b);
   this.resolve = a.resolve !== !1;
@@ -2536,7 +2871,7 @@ w.destroy = function() {
   this.commit_timer && (clearTimeout(this.commit_timer), this.commit_timer = null);
   return this.db.destroy();
 };
-function ub(a) {
+function Lb(a) {
   a.commit_timer || (a.commit_timer = setTimeout(function() {
     a.commit_timer = null;
     a.db.commit(a);
@@ -2563,76 +2898,63 @@ w.cleanup = function() {
   if (!this.fastupdate) {
     return console.info('Cleanup the index isn\'t required when not using "fastupdate".'), this;
   }
-  tb(this.map);
-  this.depth && tb(this.ctx);
+  Kb(this.map);
+  this.depth && Kb(this.ctx);
   return this;
 };
 w.searchCache = ma;
-w.export = function(a, c, b = 0, e = 0) {
-  let d, f;
-  switch(e) {
-    case 0:
-      d = "reg";
-      f = pb(this.reg);
-      break;
-    case 1:
-      d = "cfg";
-      f = null;
-      break;
-    case 2:
-      d = "map";
-      f = lb(this.map, this.reg.size);
-      break;
-    case 3:
-      d = "ctx";
-      f = nb(this.ctx, this.reg.size);
-      break;
-    default:
-      return;
-  }
-  return rb.call(this, a, c, d, f, b, e);
+w.export = Eb;
+w.import = Fb;
+w.exportIndexBulk = async function(a = !1) {
+  const c = new Map();
+  await Eb.call(this, (e, d) => {
+    c.set(e, d);
+    return null;
+  }, null, 0, 0, !0);
+  const b = JSON.stringify([...c]);
+  return a ? Ib(b) : b;
 };
-w.import = function(a, c) {
+w.importIndexBulk = async function(a, c = !1) {
   if (c) {
-    switch(typeof c === "string" && (c = JSON.parse(c)), a = a.split("."), a[a.length - 1] === "json" && a.pop(), a.length === 3 && a.shift(), a = a.length > 1 ? a[1] : a[0], a) {
-      case "reg":
-        this.fastupdate = !1;
-        this.reg = qb(c, this.reg);
-        break;
-      case "map":
-        this.map = mb(c, this.map);
-        break;
-      case "ctx":
-        this.ctx = ob(c, this.ctx);
+    if (typeof a === "string" || !a) {
+      throw new TypeError("Compressed import expects a Uint8Array source.");
     }
+    a = await Jb(a);
+  } else {
+    if (a === null) {
+      throw new TypeError("Import source must not be null.");
+    }
+    a = typeof a === "string" ? a : (new TextDecoder()).decode(a);
   }
+  a = JSON.parse(a);
+  return Fb.call(this, a);
 };
-w.serialize = function(a = !0) {
-  let c = "", b = "", e = "";
+w.serialize = function(a = !0, c = !1) {
+  let b = "", e = "", d = "";
   if (this.reg.size) {
-    let f;
-    for (var d of this.reg.keys()) {
-      f || (f = typeof d), c += (c ? "," : "") + (f === "string" ? '"' + d + '"' : d);
+    let g;
+    for (var f of this.reg.keys()) {
+      g || (g = typeof f), b += (b ? "," : "") + (g === "string" ? '"' + Y(f) + '"' : f);
     }
-    c = "index.reg=new Set([" + c + "]);";
-    b = sb(this.map, f);
-    b = "index.map=new Map([" + b + "]);";
-    for (const g of this.ctx.entries()) {
-      d = g[0];
-      let k = sb(g[1], f);
-      k = "new Map([" + k + "])";
-      k = '["' + d + '",' + k + "]";
-      e += (e ? "," : "") + k;
+    b = "index.reg=new Set([" + b + "]);";
+    e = Gb(this.map, g);
+    e = "index.map=new Map([" + e + "]);";
+    for (const k of this.ctx.entries()) {
+      f = k[0];
+      let h = Gb(k[1], g);
+      h = "new Map([" + h + "])";
+      h = '["' + Y(f) + '",' + h + "]";
+      d += (d ? "," : "") + h;
     }
-    e = "index.ctx=new Map([" + e + "]);";
+    d = "index.ctx=new Map([" + d + "]);";
   }
-  return a ? "function inject(index){" + c + b + e + "}" : c + b + e;
+  return c ? (c = "const {Index,Charset}=FlexSearch;const index=new Index(" + zb(this) + ");" + b + e + d + "return index;", a ? "function inject(FlexSearch){" + c + "}" : c) : a ? "function inject(index){" + b + e + d + "}" : b + e + d;
 };
 Fa(T.prototype);
-const Bb = typeof window !== "undefined" && (window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB || window.msIndexedDB), Cb = ["map", "ctx", "tag", "reg", "cfg"], Db = I();
-function Eb(a, c = {}) {
-  if (!this || this.constructor !== Eb) {
-    return new Eb(a, c);
+const Sb = typeof window !== "undefined" && (window.indexedDB || window.mozIndexedDB || window.webkitIndexedDB || window.msIndexedDB), Tb = ["map", "ctx", "tag", "reg", "cfg"], Ub = I();
+function Vb(a, c = {}) {
+  if (!this || this.constructor !== Vb) {
+    return new Vb(a, c);
   }
   typeof a === "object" && (c = a, a = a.name);
   a || console.info("Default storage space was used, because a name was not passed.");
@@ -2643,7 +2965,7 @@ function Eb(a, c = {}) {
   this.db = null;
   this.h = {};
 }
-w = Eb.prototype;
+w = Vb.prototype;
 w.mount = function(a) {
   if (a.index) {
     return a.mount(this);
@@ -2657,19 +2979,19 @@ w.open = function() {
   }
   let a = this;
   navigator.storage && navigator.storage.persist && navigator.storage.persist();
-  Db[a.id] || (Db[a.id] = []);
-  Db[a.id].push(a.field);
-  const c = Bb.open(a.id, 1);
+  Ub[a.id] || (Ub[a.id] = []);
+  Ub[a.id].push(a.field);
+  const c = Sb.open(a.id, 1);
   c.onupgradeneeded = function() {
     const b = a.db = this.result;
-    for (let e = 0, d; e < Cb.length; e++) {
-      d = Cb[e];
-      for (let f = 0, g; f < Db[a.id].length; f++) {
-        g = Db[a.id][f], b.objectStoreNames.contains(d + (d !== "reg" ? g ? ":" + g : "" : "")) || b.createObjectStore(d + (d !== "reg" ? g ? ":" + g : "" : ""));
+    for (let e = 0, d; e < Tb.length; e++) {
+      d = Tb[e];
+      for (let f = 0, g; f < Ub[a.id].length; f++) {
+        g = Ub[a.id][f], b.objectStoreNames.contains(d + (d !== "reg" ? g ? ":" + g : "" : "")) || b.createObjectStore(d + (d !== "reg" ? g ? ":" + g : "" : ""));
       }
     }
   };
-  return a.db = Z(c, function(b) {
+  return a.db = Wb(c, function(b) {
     a.db = b;
     a.db.onversionchange = function() {
       a.close();
@@ -2681,27 +3003,27 @@ w.close = function() {
   this.db = null;
 };
 w.destroy = function() {
-  const a = Bb.deleteDatabase(this.id);
-  return Z(a);
+  const a = Sb.deleteDatabase(this.id);
+  return Wb(a);
 };
 w.clear = function() {
   const a = [];
-  for (let b = 0, e; b < Cb.length; b++) {
-    e = Cb[b];
-    for (let d = 0, f; d < Db[this.id].length; d++) {
-      f = Db[this.id][d], a.push(e + (e !== "reg" ? f ? ":" + f : "" : ""));
+  for (let b = 0, e; b < Tb.length; b++) {
+    e = Tb[b];
+    for (let d = 0, f; d < Ub[this.id].length; d++) {
+      f = Ub[this.id][d], a.push(e + (e !== "reg" ? f ? ":" + f : "" : ""));
     }
   }
   const c = this.db.transaction(a, "readwrite");
   for (let b = 0; b < a.length; b++) {
     c.objectStore(a[b]).clear();
   }
-  return Z(c);
+  return Wb(c);
 };
 w.get = function(a, c, b = 0, e = 0, d = !0, f = !1) {
   a = this.db.transaction((c ? "ctx" : "map") + (this.field ? ":" + this.field : ""), "readonly").objectStore((c ? "ctx" : "map") + (this.field ? ":" + this.field : "")).get(c ? c + ":" + a : a);
   const g = this;
-  return Z(a).then(function(k) {
+  return Wb(a).then(function(k) {
     let h = [];
     if (!k || !k.length) {
       return h;
@@ -2734,7 +3056,7 @@ w.get = function(a, c, b = 0, e = 0, d = !0, f = !1) {
 w.tag = function(a, c = 0, b = 0, e = !1) {
   a = this.db.transaction("tag" + (this.field ? ":" + this.field : ""), "readonly").objectStore("tag" + (this.field ? ":" + this.field : "")).get(a);
   const d = this;
-  return Z(a).then(function(f) {
+  return Wb(a).then(function(f) {
     if (!f || !f.length || b >= f.length) {
       return [];
     }
@@ -2749,7 +3071,7 @@ w.enrich = function(a) {
   typeof a !== "object" && (a = [a]);
   const c = this.db.transaction("reg", "readonly").objectStore("reg"), b = [];
   for (let e = 0; e < a.length; e++) {
-    b[e] = Z(c.get(a[e]));
+    b[e] = Wb(c.get(a[e]));
   }
   return Promise.all(b).then(function(e) {
     for (let d = 0; d < e.length; d++) {
@@ -2760,7 +3082,7 @@ w.enrich = function(a) {
 };
 w.has = function(a) {
   a = this.db.transaction("reg", "readonly").objectStore("reg").getKey(a);
-  return Z(a).then(function(c) {
+  return Wb(a).then(function(c) {
     return !!c;
   });
 };
@@ -2777,7 +3099,7 @@ w.transaction = function(a, c, b) {
   this.h[a + ":" + c] = e = d.objectStore(a);
   const f = b.call(this, e);
   this.h[a + ":" + c] = null;
-  return Z(d).finally(function() {
+  return Wb(d).finally(function() {
     return f;
   });
 };
@@ -2863,7 +3185,7 @@ w.commit = async function(a) {
     }
   }), a.map.clear(), a.ctx.clear(), a.tag && a.tag.clear(), a.store && a.store.clear(), a.document || a.reg.clear());
 };
-function Fb(a, c, b) {
+function Xb(a, c, b) {
   const e = a.value;
   let d, f = 0;
   for (let g = 0, k; g < e.length; g++) {
@@ -2892,17 +3214,17 @@ w.remove = function(a) {
   return Promise.all([this.transaction("map", "readwrite", function(c) {
     c.openCursor().onsuccess = function() {
       const b = this.result;
-      b && Fb(b, a);
+      b && Xb(b, a);
     };
   }), this.transaction("ctx", "readwrite", function(c) {
     c.openCursor().onsuccess = function() {
       const b = this.result;
-      b && Fb(b, a);
+      b && Xb(b, a);
     };
   }), this.transaction("tag", "readwrite", function(c) {
     c.openCursor().onsuccess = function() {
       const b = this.result;
-      b && Fb(b, a, !0);
+      b && Xb(b, a, !0);
     };
   }), this.transaction("reg", "readwrite", function(c) {
     for (let b = 0; b < a.length; b++) {
@@ -2910,7 +3232,7 @@ w.remove = function(a) {
     }
   })]);
 };
-function Z(a, c) {
+function Wb(a, c) {
   return new Promise((b, e) => {
     a.onsuccess = a.oncomplete = function() {
       c && c(this.result);
@@ -2921,6 +3243,6 @@ function Z(a, c) {
     a = null;
   });
 }
-;export default {Index:T, Charset:wa, Encoder:ka, Document:Na, Worker:La, Resolver:X, IndexedDB:Eb, Language:{}};
+;export default {Index:T, Charset:wa, Encoder:ka, Document:Na, Worker:La, Resolver:X, IndexedDB:Vb, compress:Ib, decompress:Jb, Language:{}};
 
-export const Index=T;export const  Charset=wa;export const  Encoder=ka;export const  Document=Na;export const  Worker=La;export const  Resolver=X;export const  IndexedDB=Eb;export const  Language={};
+export const Index=T;export const  Charset=wa;export const  Encoder=ka;export const  Document=Na;export const  Worker=La;export const  Resolver=X;export const  IndexedDB=Vb;export const  compress=Ib;export const  decompress=Jb;export const  Language={};

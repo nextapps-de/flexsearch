@@ -1,5 +1,5 @@
 /**!
- * FlexSearch.js v0.8.214 (Bundle/Debug)
+ * FlexSearch.js v0.8.215 (Bundle/Debug)
  * Author and Copyright: Thomas Wilkerling
  * Licence: Apache-2.0
  * Hosted by Nextapps GmbH
@@ -106,7 +106,7 @@ r.assign = function(a) {
   this.maxlength = v(a.maxlength, 1024, this.maxlength);
   this.rtl = v(a.rtl, !1, this.rtl);
   if (this.cache = b = v(a.cache, !0, this.cache)) {
-    this.l = null, this.A = typeof b === "number" ? b : 2e5, this.i = new Map(), this.j = new Map(), this.o = this.m = 128;
+    this.l = null, this.v = typeof b === "number" ? b : 2e5, this.i = new Map(), this.j = new Map(), this.o = this.m = 128;
   }
   this.g = "";
   this.s = null;
@@ -235,7 +235,7 @@ r.encode = function(a, c) {
               g = g.replace(this.replacer[l], this.replacer[l + 1]);
             }
           }
-          this.cache && t.length <= this.o && (this.j.set(t, g), this.j.size > this.A && (this.j.clear(), this.o = this.o / 1.1 | 0));
+          this.cache && t.length <= this.o && (this.j.set(t, g), this.j.size > this.v && (this.j.clear(), this.o = this.o / 1.1 | 0));
           if (g) {
             if (g !== t) {
               if (c) {
@@ -257,7 +257,7 @@ r.encode = function(a, c) {
     }
   }
   this.finalize && (f = this.finalize(f) || f);
-  this.cache && a.length <= this.m && (this.i.set(a, f), this.i.size > this.A && (this.i.clear(), this.m = this.m / 1.1 | 0));
+  this.cache && a.length <= this.m && (this.i.set(a, f), this.i.size > this.v && (this.i.clear(), this.m = this.m / 1.1 | 0));
   return f;
 };
 function G(a) {
@@ -410,7 +410,7 @@ J.prototype.add = function(a, c, b, f) {
               }
             default:
               if (N(this, t, m, h, a, b), f && n > 1 && q < n - 1) {
-                for (d = this.v, e = m, h = Math.min(f + 1, this.rtl ? q + 1 : n - q), k = 1; k < h; k++) {
+                for (d = this.resolution_ctx, e = m, h = Math.min(f + 1, this.rtl ? q + 1 : n - q), k = 1; k < h; k++) {
                   m = c[this.rtl ? n - 1 - q - k : q + k];
                   l = this.bidirectional && m > e;
                   const p = this.score ? this.score(c, e, q, m, k - 1) : M(d + (n / 2 > d ? 0 : 1), n, q, h - 1, k - 1);
@@ -479,7 +479,7 @@ function M(a, c, b, f, d) {
     var g = a[0];
     n = 1;
   }
-  l || l === 0 || (l = g ? this.v : this.resolution);
+  l || l === 0 || (l = g ? this.resolution_ctx : this.resolution);
   for (let m, p; n < b; n++) {
     if ((p = a[n]) && !k[p]) {
       k[p] = 1;
@@ -613,7 +613,7 @@ function O(a, c, b) {
   this.map = new Map();
   this.ctx = new Map();
   this.reg = c || (this.fastupdate ? new Map() : new Set());
-  this.v = f.resolution || 3;
+  this.resolution_ctx = f.resolution || 3;
   this.rtl = d.rtl || a.rtl || !1;
 }
 r = J.prototype;
@@ -642,6 +642,6 @@ r.cleanup = function() {
   return this;
 };
 z();
-export default {Index:J, Charset:null, Encoder:F, Document:null, Worker:null, Resolver:null, IndexedDB:null, Language:{}};
+export default {Index:J, Charset:null, Encoder:F, Document:null, Worker:null, Resolver:null, IndexedDB:null, compress:null, decompress:null, Language:{}};
 
-export const Index=J;export const  Charset=null;export const  Encoder=F;export const  Document=null;export const  Worker=null;export const  Resolver=null;export const  IndexedDB=null;export const  Language={};
+export const Index=J;export const  Charset=null;export const  Encoder=F;export const  Document=null;export const  Worker=null;export const  Resolver=null;export const  IndexedDB=null;export const  compress=null;export const  decompress=null;export const  Language={};

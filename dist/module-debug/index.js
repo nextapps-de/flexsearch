@@ -12,9 +12,8 @@ import Cache, { searchCache } from "./cache.js";
 import Charset from "./charset.js";
 import { KeystoreMap, KeystoreSet } from "./keystore.js";
 import { is_array, is_string } from "./common.js";
-import { exportIndex, importIndex, serialize } from "./serialize.js";
+import { exportIndex, importIndex, serializeIndex, exportIndexBulk, importIndexBulk } from "./serialize.js";
 import { remove_index } from "./index/remove.js";
-
 import apply_preset from "./preset.js";
 import apply_async from "./async.js";
 import tick from "./profiler.js";
@@ -44,6 +43,8 @@ export default function Index(options, _register) {
 
     /** @type Encoder */
     this.encoder = encoder.encode ? encoder : "object" == typeof encoder ? new Encoder( /** @type {EncoderOptions} */encoder) : { encode: encoder };
+
+    this._encoderOpt = options.encoder || options.encode || null;
 
     this.compress = options.compress || options.compression || !1;
 
@@ -184,7 +185,9 @@ Index.prototype.searchCache = searchCache;
 
 Index.prototype.export = exportIndex;
 Index.prototype.import = importIndex;
-Index.prototype.serialize = serialize;
+Index.prototype.exportIndexBulk = exportIndexBulk;
+Index.prototype.importIndexBulk = importIndexBulk;
+Index.prototype.serialize = serializeIndex;
 
 
 apply_async(Index.prototype);

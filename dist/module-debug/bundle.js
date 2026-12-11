@@ -1,5 +1,5 @@
 
-import { SearchOptions, ContextOptions, DocumentDescriptor, DocumentSearchOptions, FieldOptions, IndexOptions, DocumentOptions, TagOptions, StoreOptions, EncoderOptions, EncoderSplitOptions, PersistentOptions, ResolverOptions, HighlightBoundaryOptions, HighlightEllipsisOptions, HighlightOptions } from "./type.js";
+import { SearchOptions, ContextOptions, SerializedIndexContext, SerializedIndexConfig, SerializedFieldConfig, SerializedDocumentConfig, DocumentDescriptor, DocumentSearchOptions, FieldOptions, IndexOptions, DocumentOptions, TagOptions, StoreOptions, EncoderOptions, EncoderSplitOptions, PersistentOptions, ResolverOptions, HighlightBoundaryOptions, HighlightEllipsisOptions, HighlightOptions } from "./type.js";
 import StorageInterface from "./db/interface.js";
 import Document from "./document.js";
 import Index from "./index.js";
@@ -9,6 +9,7 @@ import Encoder from "./encoder.js";
 import IdxDB from "./db/indexeddb/index.js";
 import Charset from "./charset.js";
 import { KeystoreMap, KeystoreArray, KeystoreSet } from "./keystore.js";
+import { compress, decompress } from "./serialize.js";
 
 /** @export */Index.prototype.add;
 /** @export */Index.prototype.append;
@@ -27,6 +28,8 @@ import { KeystoreMap, KeystoreArray, KeystoreSet } from "./keystore.js";
 /** @export */Index.prototype.removeAsync;
 /** @export */Index.prototype.export;
 /** @export */Index.prototype.import;
+/** @export */Index.prototype.exportIndexBulk;
+/** @export */Index.prototype.importIndexBulk;
 /** @export */Index.prototype.serialize;
 /** @export */Index.prototype.mount;
 /** @export */Index.prototype.commit;
@@ -36,6 +39,9 @@ import { KeystoreMap, KeystoreArray, KeystoreSet } from "./keystore.js";
 /** @export */Index.prototype.reg;
 /** @export */Index.prototype.map;
 /** @export */Index.prototype.ctx;
+/** @export */Index.prototype.resolution_ctx;
+
+/** @export */Index.prototype._encoderOpt;
 
 /** @export */Index.prototype.db;
 /** @export */Index.prototype.tag;
@@ -76,6 +82,9 @@ import { KeystoreMap, KeystoreArray, KeystoreSet } from "./keystore.js";
 /** @export */Document.prototype.destroy;
 /** @export */Document.prototype.export;
 /** @export */Document.prototype.import;
+/** @export */Document.prototype.exportDocumentBulk;
+/** @export */Document.prototype.importDocumentBulk;
+/** @export */Document.prototype.serialize;
 /** @export */Document.prototype.get;
 /** @export */Document.prototype.set;
 
@@ -85,6 +94,10 @@ import { KeystoreMap, KeystoreArray, KeystoreSet } from "./keystore.js";
 /** @export */Document.prototype.tag;
 /** @export */Document.prototype.store;
 /** @export */Document.prototype.fastupdate;
+/** @export */Document.prototype._cfgKey;
+/** @export */Document.prototype.tree;
+/** @export */Document.prototype.tagtree;
+/** @export */Document.prototype.tagfield;
 
 /** @export */Resolver.prototype.limit;
 /** @export */Resolver.prototype.offset;
@@ -193,6 +206,34 @@ import { KeystoreMap, KeystoreArray, KeystoreSet } from "./keystore.js";
 /** @export */ContextOptions.depth;
 /** @export */ContextOptions.bidirectional;
 /** @export */ContextOptions.resolution;
+
+/** @export */SerializedIndexContext.depth;
+/** @export */SerializedIndexContext.bidirectional;
+/** @export */SerializedIndexContext.resolution;
+
+/** @export */SerializedIndexConfig.tokenize;
+/** @export */SerializedIndexConfig.resolution;
+/** @export */SerializedIndexConfig.context;
+/** @export */SerializedIndexConfig.rtl;
+/** @export */SerializedIndexConfig.encoder;
+/** @export */SerializedIndexConfig.score;
+/** @export */SerializedIndexConfig.priority;
+/** @export */SerializedIndexConfig.keystore;
+
+/** @export */SerializedFieldConfig.field;
+/** @export */SerializedFieldConfig.tokenize;
+/** @export */SerializedFieldConfig.resolution;
+/** @export */SerializedFieldConfig.context;
+/** @export */SerializedFieldConfig.rtl;
+/** @export */SerializedFieldConfig.encoder;
+/** @export */SerializedFieldConfig.score;
+/** @export */SerializedFieldConfig.priority;
+/** @export */SerializedFieldConfig.keystore;
+
+/** @export */SerializedDocumentConfig.id;
+/** @export */SerializedDocumentConfig.fields;
+/** @export */SerializedDocumentConfig.tagfields;
+/** @export */SerializedDocumentConfig.store;
 
 /** @export */DocumentDescriptor.field;
 /** @export */DocumentDescriptor.index;
@@ -305,6 +346,8 @@ const FlexSearch = {
     Worker: WorkerIndex,
     Resolver: Resolver,
     IndexedDB: IdxDB,
+    compress: compress,
+    decompress: decompress,
     Language: {}
 };
 
@@ -327,4 +370,4 @@ const FlexSearch = {
 
 
 export default FlexSearch;
-export { Index, Document, Encoder, Charset, WorkerIndex as Worker, Resolver, IdxDB as IndexedDB };
+export { Index, Document, Encoder, Charset, compress, decompress, WorkerIndex as Worker, Resolver, IdxDB as IndexedDB };

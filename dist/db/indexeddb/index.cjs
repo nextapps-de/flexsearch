@@ -155,8 +155,8 @@ IdxDB.prototype.destroy = function(){
     const req = IndexedDB.deleteDatabase(this.id);
     return promisfy(req);
 };
-
-
+
+
 
 /**
  * @return {!Promise<undefined>}
@@ -297,7 +297,7 @@ IdxDB.prototype.has = function(id){
 };
 
 IdxDB.prototype.search = null;
-
+
 
 IdxDB.prototype.info = function(){
    
