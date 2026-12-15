@@ -184,7 +184,10 @@ function create(factory, is_node_js, worker_path){
             // otherwise the module is treated as ESM by Node.js automatic detection
             // the path src/worker/node.mjs is located at dist/node/node.mjs
             // The issue is that this will not build by Babel Compiler
-            : import("worker_threads").then(function(worker){return new worker["Worker"](import.meta.dirname+"/worker/node.mjs")})
+            : import("worker_threads").then(function(worker){
+                const moduleUrl = import.meta.url;
+                return new worker["Worker"](new URL("./worker/node.mjs", moduleUrl));
+            })
     :(
         factory ?
             new window.Worker(URL.createObjectURL(

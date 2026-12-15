@@ -19,12 +19,12 @@ fs.existsSync("dist") || fs.mkdirSync("dist");
             src = src.replace(/\/\/ COMPILER BLOCK -->(.*)<-- COMPILER BLOCK/gs, "");
             if(file === "worker.js"){
                 // add the eval wrapper #1
-                src = src.replace("import.meta.url", '(1,eval)("import.meta.url")');
-                // add the eval wrapper #2
                 src = src.replace(
                     /[: ]+import\("worker_threads"\)[^}]+}\)/g,
                     `: (0,eval)('import("worker_threads").then(function(worker){return new worker["Worker"]((1,eval)(\\"import.meta.dirname\\")+"/worker/node.mjs")})')`
                 );
+                // add the eval wrapper #2
+                src = src.replace("import.meta.url", '(1,eval)("import.meta.url")');
             }
             let tmp;
             while(tmp !== src){
@@ -108,11 +108,11 @@ fs.existsSync("dist") || fs.mkdirSync("dist");
         content = content.replace(/\(0, eval\)/g, "(0,eval)");
         content = content.replace(
             `(0,eval)('import("worker_threads").then(function(worker){return new worker["Worker"]((1,eval)(\\"import.meta.dirname\\")+"/worker/node.mjs")})')`,
-            `import("worker_threads").then(function(worker){return new worker["Worker"](import.meta.dirname+"/../node/node.mjs")})`
+            `import("worker_threads").then(function(worker){const moduleUrl=import.meta.url;return new worker["Worker"](new URL("../node/node.mjs",moduleUrl))})`
         );
         content = content.replace(
             `(0,eval)("import(\\"worker_threads\\").then(function(worker){return new worker[\\"Worker\\"]((1,eval)(\\"import.meta.dirname\\")+\\"/worker/node.mjs\\")})")`,
-            `import("worker_threads").then(function(worker){return new worker["Worker"](import.meta.dirname+"/../node/node.mjs")})`
+            `import("worker_threads").then(function(worker){const moduleUrl=import.meta.url;return new worker["Worker"](new URL("../node/node.mjs",moduleUrl))})`
         );
         content = content.replace(
             `(0,eval)("new(require(\\"worker_threads\\")[\\"Worker\\"])(__dirname+\\"/worker/node.js\\")")`,
