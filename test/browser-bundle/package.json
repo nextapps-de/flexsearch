@@ -1,0 +1,11 @@
+{
+  "name": "flexsearch-browser-test",
+  "private": true,
+  "scripts": {
+    "test": "node verify.cjs"
+  },
+  "devDependencies": {
+    "flexsearch": "file:../..",
+    "webpack": "^5.112.2"
+  }
+}

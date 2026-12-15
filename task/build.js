@@ -345,12 +345,12 @@ else (async function(){
 
                     let content = fs.readFileSync("src/" + file, "utf8");
                     // add the eval wrapper #1
-                    content = content.replace("import.meta.url", '(1,eval)("import.meta.url")');
-                    // add the eval wrapper #2
                     content = content.replace(
                         /[: ]+import\("worker_threads"\)[^}]+}\)/g,
                         `: (0,eval)('import("worker_threads").then(function(worker){return new worker["Worker"]((1,eval)(\\"import.meta.dirname\\")+"/node/node.mjs")})')`
                     );
+                    // add the eval wrapper #2
+                    content = content.replace("import.meta.url", '(1,eval)("import.meta.url")');
                     fs.writeFileSync("tmp/worker.js", content)
                 }
                 else{
@@ -472,6 +472,12 @@ else (async function(){
 
         // replace the eval wrapper
         build = build.replace(/\(0,eval\)\('([^']+)'\)/g, "$1");
+        if(release.endsWith(".module")){
+            build = build.replace(
+                `return new worker["Worker"](import.meta.dirname+"/node/node.mjs")`,
+                `const moduleUrl = import.meta.url; return new worker["Worker"](new URL("./node/node.mjs", moduleUrl));`
+            );
+        }
 
         if(build.includes("console.log")) console.warn("\n!!! Console was used in build !!!\n");
 
