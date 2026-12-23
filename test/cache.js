@@ -12,6 +12,21 @@ const Charset = _Charset || (await import("../src/charset.js")).default;
 
 if(!build_light) describe("Cache", function(){
 
+    it("Should keep offset and suggestion options separate", function(){
+
+        for(const reverse of [false, true]){
+            const index = new Index({ cache: 10 });
+            index.add(1, "alpha").add(2, "alpha");
+
+            const pages = [{ limit: 1, offset: 1 }, { limit: 1, suggest: true }];
+            if(reverse) pages.reverse();
+            for(const options of pages){
+                const expected = index.search("alpha", options);
+                expect(index.searchCache("alpha", options)).to.eql(expected);
+            }
+        }
+    });
+
     it("Should have been cached and sorted by popularity/latest", function(){
 
         const limit = 0;

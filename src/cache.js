@@ -38,7 +38,8 @@ export function searchCache(query, limit, options){
             resolution
         } = options;
 
-        key += (offset || 0) + !!context + !!suggest + (resolve !== false) + (resolution || this.resolution) + (boost || 0);
+        key += ":" + (offset || 0) + ":" + !!context + ":" + !!suggest + ":" +
+               (resolve !== false) + ":" + (resolution || this.resolution) + ":" + (boost || 0);
     }
 
     query = ("" + query).toLowerCase();
