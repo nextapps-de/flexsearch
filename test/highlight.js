@@ -1047,6 +1047,40 @@ if(!build_light) describe("Result Highlighting", function(){
             .to.equal("test-boo<b>k</b>");
     });
 
+    it("Should preserve repeated letters in partial query matches", function(){
+
+        const index = new Document({
+            document: {
+                store: true,
+                index: [{ field: "title", tokenize: "full" }]
+            }
+        });
+
+        index.add({ id: 1, title: "Hello." });
+        index.add({ id: 2, title: "x--book" });
+
+        const options = { enrich: true, highlight: "<b>$1</b>" };
+        expect(index.search("hell", options)[0].result[0].highlight)
+            .to.equal("<b>Hell</b>o.");
+        expect(index.search("x boo", options)[0].result[0].highlight)
+            .to.equal("x--<b>boo</b>k");
+        expect(index.search("ook", options)[0].result[0].highlight)
+            .to.equal("x--b<b>ook</b>");
+        expect(index.search("ok", options)[0].result[0].highlight)
+            .to.equal("x--bo<b>ok</b>");
+
+        const filtered = new Document({
+            document: {
+                store: true,
+                index: [{ field: "title", tokenize: "full", encoder: { filter: ["k"] } }]
+            }
+        });
+        filtered.add({ id: 1, title: "book. 123" });
+        // The filter drops "k" and numeric splitting turns "bo123" into two terms.
+        expect(filtered.search("k bo123", options)[0].result[0].highlight)
+            .to.equal("<b>bo</b>ok. <b>123</b>");
+    });
+
     it("Should have been highlighted results properly (#508)", async function(){
 
         const index = new Document({
