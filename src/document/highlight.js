@@ -10,6 +10,45 @@ import {
     HighlightOptions
 } from "../type.js";
 
+// The highlighter joins encoded terms with single spaces, but the source can contain
+// leading punctuation and separators of any length.
+function split_match(source, parts, encoded, position, length, literal){
+
+    let start = 0;
+    for(let i = 0; i < parts.length; i++){
+        const part = parts[i];
+        const token = encoded[i];
+        start = source.indexOf(part, start);
+        if(start === -1 || position < 0) return;
+        if(position < token.length){
+            if(length === token.length){
+                return [start, start + part.length];
+            }
+            // "ook" and "ok" both encode to "ok", but have different ranges in "book".
+            if(part.length !== token.length){
+                const lower = part.toLowerCase();
+                const term = token.substring(position, position + length);
+                if(literal && literal.length > length && lower.length === part.length){
+                    const needle = literal.toLowerCase();
+                    // Filtering and numeric splitting can change the order of terms.
+                    if(needle.replace(/(.)\1+/g, "$1") === term){
+                        const pos = lower.indexOf(needle);
+                        if(pos !== -1) return [start + pos, start + pos + needle.length];
+                    }
+                }
+                const pos = lower.indexOf(term);
+                if(pos !== -1 && lower.length === part.length){
+                    position = pos;
+                }
+            }
+            if(position >= part.length) return;
+            return [start + position, start + Math.min(position + length, part.length)];
+        }
+        start += part.length;
+        position -= token.length + 1;
+    }
+}
+
 /**
  * @param {string} query
  * @param {EnrichedDocumentSearchResults|EnrichedSearchResults} result
@@ -115,6 +154,7 @@ export function highlight_fields(query, result, index, pluck, config){
             encoder.set(enc, query_enc);
         }
 
+        let query_parts;
         // for every doc in results
         for(let j = 0; j < res.length; j++){
 
@@ -135,49 +175,55 @@ export function highlight_fields(query, result, index, pluck, config){
 
             // loop terms of encoded doc content
             for(let k = 0; k < doc_org.length; k++){
-                let doc_org_cur = doc_org[k];
-                let doc_enc_cur = enc.encode(doc_org_cur);
-                doc_enc_cur = doc_enc_cur.length > 1
-                    ? doc_enc_cur.join(" ")
-                    : doc_enc_cur[0];
+                const doc_org_cur = doc_org[k];
+                const encoded = enc.encode(doc_org_cur);
+                const doc_enc_cur = encoded.length > 1 ? encoded.join(" ") : encoded[0];
 
                 let found;
 
                 if(doc_enc_cur && doc_org_cur){
 
-                    let doc_org_cur_len = doc_org_cur.length;
-                    let doc_org_diff = (enc.split ? doc_org_cur.replace(enc.split, "") : doc_org_cur).length - doc_enc_cur.length;
-                    let match = "";
+                    const doc_org_cur_len = doc_org_cur.length;
+                    let position = -1;
                     let match_length = 0;
+                    let match_index;
 
-                    // loop terms of encoded query content and determine the longest match
+                    // Choose the longest match in encoded coordinates.
                     for(let l = 0; l < query_enc.length; l++){
-                        let query_enc_cur = query_enc[l];
-                        if(!query_enc_cur) continue;
-                        let query_enc_cur_len = query_enc_cur.length;
-                        // add length from shrinking phonetic transformations (todo: add tests)
-                        query_enc_cur_len += doc_org_diff < 0 ? 0 : doc_org_diff;
-                        // skip the query token when match length can't exceed the previously highest found match
-                        if(match_length && query_enc_cur_len <= match_length){
-                            continue;
+                        const term = query_enc[l];
+                        if(!term || term.length <= match_length) continue;
+                        const pos = doc_enc_cur.indexOf(term);
+                        if(pos !== -1){
+                            position = pos;
+                            match_length = term.length;
+                            match_index = l;
                         }
-                        const position = doc_enc_cur.indexOf(query_enc_cur);
-                        if(position > -1){
-                            match =
-                                // prefix
-                                (position ? doc_org_cur.substring(0, position) : "") +
-                                // match
-                                markup_open + doc_org_cur.substring(position, position + query_enc_cur_len) + markup_close +
-                                // suffix
-                                (position + query_enc_cur_len < doc_org_cur_len ? doc_org_cur.substring(position + query_enc_cur_len) : "");
-                            match_length = query_enc_cur_len;
-                            found = true;
-                        }
-                        //console.log(doc_org_cur, doc_enc_cur, query_enc_cur, position, match)
                     }
 
-                    // apply the longest match
-                    if(match){
+                    if(position !== -1){
+                        found = true;
+                        const stripped = enc.split ? doc_org_cur.replace(enc.split, "") : doc_org_cur;
+                        const diff = stripped.length - doc_enc_cur.length;
+                        let end = position + match_length + Math.max(0, diff);
+
+                        // Keep the existing approximation when filtering or other
+                        // transformations prevent a one-to-one token mapping.
+                        if(stripped.length !== doc_org_cur_len){
+                            const parts = doc_org_cur.split(enc.split).filter(Boolean);
+                            if(parts.length === encoded.length){
+                                query_parts || (query_parts = query.split(enc.split).filter(Boolean));
+                                const literal = query_parts.length === query_enc.length ? query_parts[match_index] : "";
+                                const range = split_match(doc_org_cur, parts, encoded, position, match_length, literal);
+                                if(range){
+                                    position = range[0];
+                                    end = range[1];
+                                }
+                            }
+                        }
+
+                        const match = doc_org_cur.substring(0, position) +
+                            markup_open + doc_org_cur.substring(position, end) + markup_close +
+                            doc_org_cur.substring(end);
                         if(boundary){
                             // the outer boundary is used to check if all matches are within the total boundary
                             // if so, it can apply a simpler alignment

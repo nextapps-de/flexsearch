@@ -1002,6 +1002,85 @@ if(!build_light) describe("Result Highlighting", function(){
         expect(search[0].result[0].highlight).to.equal('Publis<b>h</b>ed: April 14, 2025 From bold color c<b>h</b>oices to intricate patterns, t<b>h</b>ere are many ways to make your springtime <b>h</b>oliday decorations stand out from t<b>h</b>e rest. T<b>h</b>e Onion s<b>h</b>ares tips for dyeing Easter eggs.');
     });
 
+    it("Should preserve separators before and after highlighted terms (#514)", function(){
+
+        const index = new Document({
+            document: {
+                store: true,
+                index: [{ field: "title", encoder: { dedupe: false } }]
+            }
+        });
+
+        index.add({ id: 1, title: 'https://foo.com/example/path "EXAMPLE_PATH"' });
+        index.add({ id: 2, title: "en-US.json" });
+
+        const options = { enrich: true, highlight: "<b>$1</b>" };
+        expect(index.search("example", options)[0].result[0].highlight)
+            .to.equal('https://foo.com/<b>example</b>/path "<b>EXAMPLE</b>_PATH"');
+        expect(index.search("en", options)[0].result[0].highlight)
+            .to.equal("<b>en</b>-US.json");
+    });
+
+    it("Should use the matched token's position and length inside a word (#526)", function(){
+
+        const index = new Document({
+            document: {
+                store: true,
+                index: [{ field: "title", tokenize: "full" }]
+            }
+        });
+
+        index.add({ id: 1, title: "(auf)-beurlaubung" });
+        index.add({ id: 2, title: "foo--bar" });
+        index.add({ id: 3, title: "test-book" });
+
+        const options = { enrich: true, highlight: "<b>$1</b>" };
+        expect(index.search("urlau", options)[0].result[0].highlight)
+            .to.equal("(auf)-be<b>urlau</b>bung");
+        expect(index.search("bar", options)[0].result[0].highlight)
+            .to.equal("foo--<b>bar</b>");
+        expect(index.search("foo", options)[0].result[0].highlight)
+            .to.equal("<b>foo</b>--bar");
+        expect(index.search("f", options)[0].result.find(item => item.id === 2).highlight)
+            .to.equal("<b>f</b>oo--bar");
+        expect(index.search("k", options)[0].result[0].highlight)
+            .to.equal("test-boo<b>k</b>");
+    });
+
+    it("Should preserve repeated letters in partial query matches", function(){
+
+        const index = new Document({
+            document: {
+                store: true,
+                index: [{ field: "title", tokenize: "full" }]
+            }
+        });
+
+        index.add({ id: 1, title: "Hello." });
+        index.add({ id: 2, title: "x--book" });
+
+        const options = { enrich: true, highlight: "<b>$1</b>" };
+        expect(index.search("hell", options)[0].result[0].highlight)
+            .to.equal("<b>Hell</b>o.");
+        expect(index.search("x boo", options)[0].result[0].highlight)
+            .to.equal("x--<b>boo</b>k");
+        expect(index.search("ook", options)[0].result[0].highlight)
+            .to.equal("x--b<b>ook</b>");
+        expect(index.search("ok", options)[0].result[0].highlight)
+            .to.equal("x--bo<b>ok</b>");
+
+        const filtered = new Document({
+            document: {
+                store: true,
+                index: [{ field: "title", tokenize: "full", encoder: { filter: ["k"] } }]
+            }
+        });
+        filtered.add({ id: 1, title: "book. 123" });
+        // The filter drops "k" and numeric splitting turns "bo123" into two terms.
+        expect(filtered.search("k bo123", options)[0].result[0].highlight)
+            .to.equal("<b>bo</b>ok. <b>123</b>");
+    });
+
     it("Should have been highlighted results properly (#508)", async function(){
 
         const index = new Document({
