@@ -12,7 +12,7 @@ import {
 
 // The highlighter joins encoded terms with single spaces, but the source can contain
 // leading punctuation and separators of any length.
-function split_match(source, parts, encoded, position, length){
+function split_match(source, parts, encoded, position, length, literal){
 
     let start = 0;
     for(let i = 0; i < parts.length; i++){
@@ -24,11 +24,19 @@ function split_match(source, parts, encoded, position, length){
             if(length === token.length){
                 return [start, start + part.length];
             }
-            // Repeated letters may have been collapsed elsewhere in the token.
-            // Prefer the literal match for partial hits such as "k" in "book".
+            // "ook" and "ok" both encode to "ok", but have different ranges in "book".
             if(part.length !== token.length){
                 const lower = part.toLowerCase();
-                const pos = lower.indexOf(token.substring(position, position + length));
+                const term = token.substring(position, position + length);
+                if(literal && literal.length > length && lower.length === part.length){
+                    const needle = literal.toLowerCase();
+                    // Filtering and numeric splitting can change the order of terms.
+                    if(needle.replace(/(.)\1+/g, "$1") === term){
+                        const pos = lower.indexOf(needle);
+                        if(pos !== -1) return [start + pos, start + pos + needle.length];
+                    }
+                }
+                const pos = lower.indexOf(term);
                 if(pos !== -1 && lower.length === part.length){
                     position = pos;
                 }
@@ -146,6 +154,7 @@ export function highlight_fields(query, result, index, pluck, config){
             encoder.set(enc, query_enc);
         }
 
+        let query_parts;
         // for every doc in results
         for(let j = 0; j < res.length; j++){
 
@@ -177,6 +186,7 @@ export function highlight_fields(query, result, index, pluck, config){
                     const doc_org_cur_len = doc_org_cur.length;
                     let position = -1;
                     let match_length = 0;
+                    let match_index;
 
                     // Choose the longest match in encoded coordinates.
                     for(let l = 0; l < query_enc.length; l++){
@@ -186,6 +196,7 @@ export function highlight_fields(query, result, index, pluck, config){
                         if(pos !== -1){
                             position = pos;
                             match_length = term.length;
+                            match_index = l;
                         }
                     }
 
@@ -200,7 +211,9 @@ export function highlight_fields(query, result, index, pluck, config){
                         if(stripped.length !== doc_org_cur_len){
                             const parts = doc_org_cur.split(enc.split).filter(Boolean);
                             if(parts.length === encoded.length){
-                                const range = split_match(doc_org_cur, parts, encoded, position, match_length);
+                                query_parts || (query_parts = query.split(enc.split).filter(Boolean));
+                                const literal = query_parts.length === query_enc.length ? query_parts[match_index] : "";
+                                const range = split_match(doc_org_cur, parts, encoded, position, match_length, literal);
                                 if(range){
                                     position = range[0];
                                     end = range[1];
