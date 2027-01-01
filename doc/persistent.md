@@ -11,6 +11,8 @@ Supported:
 - [MongoDB](persistent-mongodb.md)
 - [Clickhouse](persistent-clickhouse.md)
 
+For implementing your own storage backend, see [Custom Storage Adapters](persistent-custom.md).
+
 The `.export()` and `.import()` methods are still available for non-persistent In-Memory indexes.
 
 All search capabilities are available on persistent indexes like:
