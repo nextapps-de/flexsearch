@@ -26,7 +26,7 @@ For a basic `Index`, the adapter is passed to `await index.mount(db)`. It does n
 
 The `get` method needs to preserve the scoring information. When the `resolve` argument is true, return IDs in score order (or objects containing `id` and `doc` when enrichment is requested). When it is false, return arrays of results grouped by their scoring slot, preserving the slot indices. Return an empty array for a missing term. For the multi-term fallback, FlexSearch passes zero for both limit and offset to request all postings.
 
-The `search(index, query, limit, offset, suggest, resolve, enrich, tags)` method is optional. It lets the backend handle multi-term queries directly. If it is absent, null, or returns `false` **synchronously** for an unsupported query, FlexSearch fetches the scoring-slot arrays using `get` and combines them in JavaScript. A promise resolving to `false` does not select this fallback. The optional `info()` method can expose storage information.
+The `search(index, query, limit, offset, suggest, resolve, enrich, tags)` method is optional. It lets the backend handle multi-term queries directly. If it is absent, null, or returns `false` **synchronously** for an unsupported query, FlexSearch fetches the scoring-slot arrays using `get` and combines them in JavaScript. A promise resolving to `false` does not select this fallback. For multi-term `Document` queries with tag filters, see the limitation below. Treat the encoded `query` array as read-only: copy it before appending storage-specific parameters, since FlexSearch may reuse encoded terms. The optional `info()` method can expose storage information.
 
 For a `Document` index, take the additional field-level storage behavior into account:
 
@@ -34,13 +34,15 @@ For a `Document` index, take the additional field-level storage behavior into ac
 - Implement `enrich(ids)` to retrieve one or more stored documents as an array of `{ id, doc }` objects. For tags, implement `tag(tag, limit, offset, enrich)`. If the backend can filter term results by tags itself, set `support_tag_search` to true and handle the tag arguments to `get` and `search` (an array of alternating field names and tag values). Otherwise, leave it false so FlexSearch can combine term and tag results.
 - Inspect `index.document`, `index.bypass`, `index.store` and `index.tag` in the bundled implementations when transferring and clearing staged data. The basic `Index` contract alone does not implement all `Document` features.
 
+In 0.8.215, an adapter with `support_tag_search` set to true must handle tagged multi-term queries in `search`; do not omit `search` or return `false` for those queries. The JavaScript multi-term fallback does not pass the tag filters to `get`, and `Document` skips its own tag intersection when the backend advertises tag support. If your backend needs that fallback for tagged queries, leave `support_tag_search` false and implement `tag` for FlexSearch's intersection.
+
 ## Performance considerations
 
 The [persistence benchmarks](persistent.md#benchmark) compare backend implementations, not just the speed of encoding or writing a document. Different storage engines have different costs for looking up terms, intersecting postings, and deleting or replacing all postings for an ID.
 
 - Use the backend's indexed lookup facilities for terms, context-term pairs and IDs (for example, see the schemas created by SQLite).
 - Batch writes and deletions; use transactions where appropriate. With `commit: false`, the application controls the batch size via explicit `await index.commit()` calls.
-- If the backend can efficiently intersect and rank postings, implementing `search` can avoid transferring full posting lists for multi-term queries. Otherwise the `get` fallback is available.
+- If the backend can efficiently intersect and rank postings, implementing `search` can avoid transferring full posting lists for multi-term queries. Otherwise the `get` fallback is available, subject to the tag-filter limitation above.
 - Measure realistic add, search, update and remove workloads, including storage size and peak memory. The benchmark figures cannot predict the performance of a different backend.
 
 ## Testing an adapter
@@ -79,3 +81,37 @@ try {
 ```
 
 For disk-backed storage, also close and reopen the database and verify the committed results using a new index with the same configuration. Test both single- and multi-term queries, context search, paging and, if supported, document enrichment and tag filtering.
+
+For a `Document` adapter that supports tags, also test a multi-term query with a tag filter that must exclude an otherwise matching document. The following example uses SQLite's native tag filtering. For your own adapter, the result should be the same whether the backend handles the filter or FlexSearch intersects the tags using `tag`.
+
+```js
+import assert from "node:assert/strict";
+import { Document } from "flexsearch";
+import SQLite from "flexsearch/db/sqlite";
+
+const db = new SQLite(":memory:", { type: "integer" });
+const document = new Document({
+    commit: false,
+    document: { id: "id", index: ["text"], tag: ["category"], store: true }
+});
+await document.mount(db);
+
+try {
+    document.add({ id: 1, text: "alpha beta", category: "A" });
+    document.add({ id: 2, text: "alpha beta", category: "B" });
+    document.add({ id: 3, text: "alpha gamma", category: "A" });
+    await document.commit();
+
+    assert.deepEqual((await document.search("alpha beta"))[0].result.sort((a, b) => a - b), [1, 2]);
+    assert.deepEqual((await document.search("alpha", { tag: { category: "A" } }))[0].result.sort((a, b) => a - b), [1, 3]);
+
+    assert.deepEqual(await document.search("alpha beta", { tag: { category: "A" }, enrich: true }), [
+        { field: "text", result: [{ id: 1, doc: { id: 1, text: "alpha beta", category: "A" } }] }
+    ]);
+} finally {
+    await document.destroy();
+    await db.close();
+}
+```
+
+When testing your own adapter, also repeat the same multi-term query with a different tag or without a tag filter after a tagged query to catch accidental changes to the encoded query array.
